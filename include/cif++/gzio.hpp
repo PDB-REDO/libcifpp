@@ -31,5 +31,13 @@
 
 #pragma once
 
-#error "This file is no longer used, use gxrio directly"
+#include "cif++/gxrio.hpp"
 
+
+namespace cif::gzio
+{
+
+using gxrio::ifstream;
+using gxrio::ofstream;
+
+}

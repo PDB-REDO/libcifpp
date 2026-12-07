@@ -131,7 +131,7 @@ std::tuple<file::iterator, bool> file::emplace(std::string_view name)
 
 void file::load(const std::filesystem::path &p)
 {
-	gxrio::ifstream in(p);
+	cif::gzio::ifstream in(p);
 	if (not in.is_open())
 		throw std::runtime_error("Could not open file '" + p.string() + '\'');
 
@@ -153,7 +153,7 @@ void file::load(std::istream &is)
 
 void file::save(const std::filesystem::path &p) const
 {
-	gxrio::ofstream outFile(p);
+	cif::gzio::ofstream outFile(p);
 	if (not outFile.is_open())
 		throw std::runtime_error(std::format("Could not open the file '{}' for writing", p.string()));
 	save(outFile);

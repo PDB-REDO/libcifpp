@@ -6493,7 +6493,7 @@ file read(const std::filesystem::path &file)
 {
 	try
 	{
-		gxrio::ifstream in(file);
+		cif::gzio::ifstream in(file);
 		if (not in.is_open())
 			throw std::runtime_error("Could not open file " + file.string() + " for input");
 

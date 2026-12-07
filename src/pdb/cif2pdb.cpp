@@ -3882,7 +3882,7 @@ void write(std::ostream &os, const datablock &db)
 
 void write(const std::filesystem::path &p, const datablock &db)
 {
-	gxrio::ofstream out(p);
+	cif::gzio::ofstream out(p);
 
 	bool writePDB = false;
 
