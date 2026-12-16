@@ -122,12 +122,6 @@ Libraries you may need to install beforehand are:
   library (optional; a bundled fallback is used when not found). On
   Debian/Ubuntu this is the package `libpcre2-dev`.
 
-The [gxrio](https://github.com/mhekkel/libgxrio) library is used for
-compressed input and output. It is included as a git submodule; when
-building from a git checkout use `git clone --recursive` or run
-`git submodule update --init`. If gxrio is installed on your system it
-will be used instead.
-
 ### Building
 
 First you need to download the code:

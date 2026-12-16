@@ -25,7 +25,6 @@
  */
 
 #include "cif++/cif++.hpp"
-#include "cif++/gxrio.hpp"
 
 #include <algorithm>
 #include <cctype>

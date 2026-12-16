@@ -25,7 +25,6 @@
  */
 
 #include "cif++/cif++.hpp"
-#include "cif++/gxrio.hpp"
 #include "cif++/item.hpp"
 #include "cif++/row.hpp"
 #include "pdb2cif_remark_3.hpp"

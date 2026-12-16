@@ -278,8 +278,8 @@ add_library(cifpp)
 add_library(cifpp::cifpp ALIAS cifpp)
 
 # Sources
-file(GLOB_RECURSE project_sources src/*.cpp)
-file(GLOB_RECURSE project_headers include/*.hpp)
+file(GLOB_RECURSE project_sources CONFIGURE_DEPENDS src/*.cpp)
+file(GLOB_RECURSE project_headers CONFIGURE_DEPENDS include/*.hpp)
 list(APPEND project_headers include/cif++/exports.hpp)
 
 find_package(SQLite3 QUIET)
