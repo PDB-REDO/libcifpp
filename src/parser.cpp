@@ -942,8 +942,7 @@ void sac_parser::parse_datablock()
 
 				while (m_lookahead == CIFToken::ITEM_NAME)
 				{
-					std::string catName, itemName;
-					std::tie(catName, itemName) = split_item_name(m_token_value);
+					auto [catName, itemName] = split_item_name(m_token_value);
 
 					if (cat == kUnitializedCategory)
 					{
@@ -962,7 +961,7 @@ void sac_parser::parse_datablock()
 				{
 					produce_row();
 
-					for (const auto& item_name : item_names)
+					for (const auto &item_name : item_names)
 					{
 						switch (m_lookahead)
 						{
@@ -999,8 +998,7 @@ void sac_parser::parse_datablock()
 
 			case CIFToken::ITEM_NAME:
 			{
-				std::string catName, itemName;
-				std::tie(catName, itemName) = split_item_name(m_token_value);
+				auto [catName, itemName] = split_item_name(m_token_value);
 
 				if (not iequals(cat, catName))
 				{

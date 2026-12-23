@@ -96,7 +96,7 @@ std::error_category &validation_category();
 /// Return a std::error_code for a validation error
 inline std::error_code make_error_code(validation_error e)
 {
-	return { static_cast<int>(e), validation_category() };
+	return { std::to_underlying(e), validation_category() };
 }
 
 // --------------------------------------------------------------------

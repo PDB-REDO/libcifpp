@@ -165,8 +165,7 @@ class dictionary_parser : public parser
 				std::vector<std::string> item_names;
 				while (m_lookahead == CIFToken::ITEM_NAME)
 				{
-					std::string catName, item_name;
-					std::tie(catName, item_name) = split_item_name(m_token_value);
+					auto [catName, item_name] = split_item_name(m_token_value);
 
 					if (cat == dict.end())
 						std::tie(cat, std::ignore) = dict.emplace(catName);
@@ -219,8 +218,7 @@ class dictionary_parser : public parser
 			}
 			else
 			{
-				std::string catName, item_name;
-				std::tie(catName, item_name) = split_item_name(m_token_value);
+				auto [catName, item_name] = split_item_name(m_token_value);
 
 				if (cat == dict.end() or not iequals(cat->name(), catName))
 					std::tie(cat, std::ignore) = dict.emplace(catName);
@@ -324,8 +322,7 @@ class dictionary_parser : public parser
 			{
 				auto &&[item, category, mandatory] = i.get<std::string, std::string, std::string>("name", "category_id", "mandatory_code");
 
-				std::string cat_name, item_name;
-				std::tie(cat_name, item_name) = split_item_name(item);
+				auto [cat_name, item_name] = split_item_name(item);
 
 				if (cat_name.empty() or item_name.empty())
 					error("Invalid item name in _item.name " + item);
@@ -450,8 +447,7 @@ class dictionary_parser : public parser
 			// for links recorded in categories but not in pdbx_item_linked_group_list
 			for (auto li : mLinkedItems)
 			{
-				std::string child, parent;
-				std::tie(child, parent) = li;
+				auto [child, parent] = li;
 
 				auto civ = m_validator.get_validator_for_item(child);
 				if (civ == nullptr)

@@ -384,8 +384,7 @@ void datablock::write(std::ostream &os, const std::vector<std::string> &item_nam
 	std::vector<std::string> cat_order{ "entry", "audit_conform" };
 	for (auto &o : item_name_order)
 	{
-		std::string cat_name, item_name;
-		std::tie(cat_name, item_name) = split_item_name(o);
+		auto [cat_name, item_name] = split_item_name(o);
 		if (std::ranges::find_if(std::ranges::reverse_view(cat_order), [cat_name](const std::string &s) -> bool
 				{ return iequals(cat_name, s); }) == cat_order.rend())
 			cat_order.push_back(cat_name);
@@ -400,8 +399,7 @@ void datablock::write(std::ostream &os, const std::vector<std::string> &item_nam
 		std::vector<std::string> items;
 		for (auto &o : item_name_order)
 		{
-			std::string cat_name, item_name;
-			std::tie(cat_name, item_name) = split_item_name(o);
+			auto [cat_name, item_name] = split_item_name(o);
 
 			if (cat_name == c)
 				items.push_back(item_name);

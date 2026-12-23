@@ -76,7 +76,7 @@ Version 10.1.0
   are explicit dependencies, and the Windows and macOS builds
   and CI were updated. The Windows CI now uses vcpkg for its
   dependencies and the workflow can be started manually. The
-  bundled gzio implementation was removed.
+  bundled gxrio implementation was removed.
 - SQLite is optional at build time: a system SQLite is used when
   available, otherwise the bundled amalgamation is compiled in.
 - Installation now uses CMAKE_INSTALL_LIBDIR for the CMake package
