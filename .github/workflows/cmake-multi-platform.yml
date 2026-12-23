@@ -33,9 +33,8 @@ jobs:
           #   os: ubuntu-26.04
           # - cpp_compiler: clang-22
           #   os: ubuntu-26.04
-          - cpp_compiler: cl.exe
+          - cpp_compiler: cl
             os: windows-latest
-            preset: --preset vcpkg
           - cpp_compiler: clang++
             os: macos-latest
 
@@ -53,11 +52,10 @@ jobs:
       if: matrix.os == 'ubuntu-26.04'
       run: sudo apt-get update && sudo apt-get install mrc catch2 libsqlite3-dev ${{ matrix.cpp_compiler }} zlib1g-dev liblzma-dev
 
-    - name: Run vcpkg (Windows only)
-      if: runner.os == 'Windows'
-      uses: lukka/run-vcpkg@v11.6
-      with:
-        vcpkgDirectory: ${{ runner.workspace }}/vcpkg
+    - name: Install dependencies Window
+      if: matrix.os == 'windows-latest'
+      run: ./tools/depends.cmd
+      shell: cmd
 
     - name: Install Catch2 macOS
       if: matrix.os == 'macos-latest'

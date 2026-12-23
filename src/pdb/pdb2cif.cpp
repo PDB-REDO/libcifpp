@@ -25,7 +25,6 @@
  */
 
 #include "cif++/cif++.hpp"
-#include "cif++/gxrio.hpp"
 #include "cif++/item.hpp"
 #include "cif++/row.hpp"
 #include "pdb2cif_remark_3.hpp"
@@ -6493,7 +6492,7 @@ file read(const std::filesystem::path &file)
 {
 	try
 	{
-		gxrio::ifstream in(file);
+		cif::gzio::ifstream in(file);
 		if (not in.is_open())
 			throw std::runtime_error("Could not open file " + file.string() + " for input");
 

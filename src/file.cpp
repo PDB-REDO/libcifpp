@@ -25,7 +25,6 @@
  */
 
 #include "cif++/cif++.hpp"
-#include "cif++/gxrio.hpp"
 
 #include <cassert>
 #include <exception>
@@ -66,6 +65,16 @@ bool file::validate_links() const
 
 	for (auto &db : *this)
 		result = db.validate_links() and result;
+
+	return result;
+}
+
+bool file::report_missing_links() const
+{
+	bool result = true;
+
+	for (auto &db : *this)
+		result = db.report_missing_links() and result;
 
 	return result;
 }
@@ -121,7 +130,7 @@ std::tuple<file::iterator, bool> file::emplace(std::string_view name)
 
 void file::load(const std::filesystem::path &p)
 {
-	gxrio::ifstream in(p);
+	cif::gzio::ifstream in(p);
 	if (not in.is_open())
 		throw std::runtime_error("Could not open file '" + p.string() + '\'');
 
@@ -143,7 +152,7 @@ void file::load(std::istream &is)
 
 void file::save(const std::filesystem::path &p) const
 {
-	gxrio::ofstream outFile(p);
+	cif::gzio::ofstream outFile(p);
 	if (not outFile.is_open())
 		throw std::runtime_error(std::format("Could not open the file '{}' for writing", p.string()));
 	save(outFile);

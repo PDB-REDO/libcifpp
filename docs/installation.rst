@@ -13,8 +13,6 @@ Requirements
 * Eigen 3.4 or newer (optional, can be downloaded by CMake)
 * SQLite 3 development files (optional; otherwise the bundled amalgamation is used)
 
-The gxrio library is included as a git submodule, so clone with ``--recursive`` or run ``git submodule update --init``. If gxrio is already installed it will be used instead.
-
 Building
 --------
 

@@ -71,12 +71,7 @@ Version 10.1.0
 - The compound factory singleton is now created under a mutex and
   dictionary changes are synchronised with lookups. The
   report-missing flag is a shared atomic.
-- Build: gxrio is now a git submodule, or an installed package,
-  and is no longer exported as a link target. zlib and liblzma
-  are explicit dependencies, and the Windows and macOS builds
-  and CI were updated. The Windows CI now uses vcpkg for its
-  dependencies and the workflow can be started manually. The
-  bundled gxrio implementation was removed.
+
 - SQLite is optional at build time: a system SQLite is used when
   available, otherwise the bundled amalgamation is compiled in.
 - Installation now uses CMAKE_INSTALL_LIBDIR for the CMake package
