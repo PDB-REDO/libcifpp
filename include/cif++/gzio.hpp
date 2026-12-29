@@ -81,11 +81,11 @@
 namespace cif::gzio
 {
 
-constexpr size_t kDefaultBufferSize = 8192;
-constexpr int kDefaultCompressionLevel = 9;
+CIFPP_EXPORT constexpr size_t kDefaultBufferSize = 8192;
+CIFPP_EXPORT constexpr int kDefaultCompressionLevel = 9;
 
 /// \brief The longest signature of the supported compression formats (the xz magic)
-constexpr std::streamsize kMaxSignatureLength = 6;
+CIFPP_EXPORT constexpr std::streamsize kMaxSignatureLength = 6;
 
 namespace detail
 {
@@ -111,7 +111,7 @@ namespace detail
 /// The base class for all streambuf classes in this library.
 /// It maintains the pointer to the upstream streambuf.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 {
   public:
@@ -222,7 +222,7 @@ class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 /// This implementation of streambuf can decompress (inflate) data compressed
 /// using zlib.
 
-template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
+CIFPP_EXPORT template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
 class basic_igzip_streambuf : public basic_streambuf<CharT, Traits>
 {
   public:
@@ -474,7 +474,7 @@ class basic_igzip_streambuf : public basic_streambuf<CharT, Traits>
 ///
 /// This implementation of streambuf can compress (deflate) data using zlib.
 
-template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
+CIFPP_EXPORT template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
 class basic_ogzip_streambuf : public basic_streambuf<CharT, Traits>
 {
   public:
@@ -768,7 +768,7 @@ class basic_ogzip_streambuf : public basic_streambuf<CharT, Traits>
 /// This implementation of streambuf can decompress data compressed
 /// using xz or lzma.
 
-template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
+CIFPP_EXPORT template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
 class basic_ixz_streambuf : public basic_streambuf<CharT, Traits>
 {
   public:
@@ -982,7 +982,7 @@ class basic_ixz_streambuf : public basic_streambuf<CharT, Traits>
 ///
 /// This implementation of streambuf can compress (deflate) data using xz.
 
-template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
+CIFPP_EXPORT template <typename CharT, typename Traits, size_t BufferSize = kDefaultBufferSize, std::enable_if_t<sizeof(CharT) == 1, int> = 0>
 class basic_oxz_streambuf : public basic_streambuf<CharT, Traits>
 {
   public:
@@ -1256,7 +1256,7 @@ class basic_oxz_streambuf : public basic_streambuf<CharT, Traits>
 /// before the actual upstream streambuf is consulted. This avoids the need to put back
 /// bytes into the upstream streambuf, which not every streambuf implementation supports.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_prefix_streambuf : public std::basic_streambuf<CharT, Traits>
 {
   public:
@@ -1316,7 +1316,7 @@ class basic_prefix_streambuf : public std::basic_streambuf<CharT, Traits>
 /// this streambuf with a decompressing streambuf class defined above.
 /// The class inherits from std::basic_istream and offers all the associated functionality.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_istream : public std::basic_istream<CharT, Traits>
 {
   public:
@@ -1521,7 +1521,7 @@ class basic_istream : public std::basic_istream<CharT, Traits>
 /// gzip directly. The class inherits from std::basic_istream and offers all the
 /// associated functionality.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_ifstream : public basic_istream<CharT, Traits>
 {
   public:
@@ -1784,7 +1784,7 @@ class basic_ifstream : public basic_istream<CharT, Traits>
 /// this streambuf with a compressing streambuf class defined above.
 /// The class inherits from std::basic_ostream and offers all the associated functionality.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_ostream : public std::basic_ostream<CharT, Traits>
 {
   public:
@@ -1870,7 +1870,7 @@ class basic_ostream : public std::basic_ostream<CharT, Traits>
 /// with gzip directly. The class inherits from std::basic_ostream and offers all the
 /// associated functionality.
 
-template <typename CharT, typename Traits>
+CIFPP_EXPORT template <typename CharT, typename Traits>
 class basic_ofstream : public basic_ostream<CharT, Traits>
 {
   public:
@@ -2173,9 +2173,9 @@ class basic_ofstream : public basic_ostream<CharT, Traits>
 // --------------------------------------------------------------------
 
 /// \brief Convenience typedefs
-using istream = basic_istream<char, std::char_traits<char>>;
-using ostream = basic_ostream<char, std::char_traits<char>>;
-using ifstream = basic_ifstream<char, std::char_traits<char>>;
-using ofstream = basic_ofstream<char, std::char_traits<char>>;
+CIFPP_EXPORT using istream = basic_istream<char, std::char_traits<char>>;
+CIFPP_EXPORT using ostream = basic_ostream<char, std::char_traits<char>>;
+CIFPP_EXPORT using ifstream = basic_ifstream<char, std::char_traits<char>>;
+CIFPP_EXPORT using ofstream = basic_ofstream<char, std::char_traits<char>>;
 
 } // namespace cif::gzio

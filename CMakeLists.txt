@@ -276,7 +276,8 @@ else()
 endif()
 
 # Where the CMake package files are installed
-set(CIFPP_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/cifpp")
+set(CIFPP_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/cifpp")
+set(CIFPP_INSTALL_MODULEDIR "${CMAKE_INSTALL_LIBDIR}/cxx/miu")
 
 # Install the data files in the configured data directory. Keep the default
 # relative to the install prefix so DESTDIR and --prefix keep working.
@@ -323,6 +324,7 @@ function(create_library CIFPP_LIB MODULE)
             target_compile_definitions(${CIFPP_LIB} PRIVATE CIFPP_SHARED_BUILD)
             set_target_properties(${CIFPP_LIB} PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
         endif()
+
         target_compile_definitions(${CIFPP_LIB} PUBLIC CIFPP_CXX_MODULE)
 
         if(CMAKE_CXX_MODULE_STD)
@@ -413,10 +415,76 @@ function(create_library CIFPP_LIB MODULE)
     endif()
 
 
+    # Install rules
+    if(MODULE)
+
+        install(TARGETS cifpp-module
+            EXPORT cifpp-module-targets
+            FILE_SET cifpp_module
+            DESTINATION "${CIFPP_INSTALL_MODULEDIR}")
+
+        install(EXPORT cifpp-module-targets
+            NAMESPACE cifpp::
+            DESTINATION "${CIFPP_INSTALL_CMAKEDIR}"
+            FILE "cifpp-module-targets.cmake")
+    else()
+        install(TARGETS cifpp
+            EXPORT cifpp-targets
+            FILE_SET cifpp_classic
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+        if(MSVC AND BUILD_SHARED_LIBS)
+            install(
+                FILES $<TARGET_PDB_FILE:cifpp>
+                DESTINATION ${CMAKE_INSTALL_LIBDIR}
+                OPTIONAL)
+        endif()
+
+        install(EXPORT cifpp-targets
+            NAMESPACE cifpp::
+            DESTINATION ${CIFPP_INSTALL_CMAKEDIR})
+    endif()
+
+    set_target_properties(${CIFPP_LIB} PROPERTIES
+        VERSION ${PROJECT_VERSION}
+        SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
+        INTERFACE_cifpp_MAJOR_VERSION ${PROJECT_VERSION_MAJOR})
+
+    set_property(
+        TARGET ${CIFPP_LIB}
+        APPEND
+        PROPERTY COMPATIBLE_INTERFACE_STRING cifpp_MAJOR_VERSION)
 endfunction()
 
 create_library(cifpp-module TRUE)
 
+install(
+    FILES ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ddl.dic
+    ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_pdbx.dic
+    ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ma.dic
+    DESTINATION ${CIFPP_DATA_INSTALL_DIR})
+
+if(CIFPP_DATA_DIR AND CIFPP_DOWNLOAD_CCD)
+    install(FILES ${COMPONENTS_CIF}
+        DESTINATION ${CIFPP_DATA_INSTALL_DIR})
+endif()
+
+set(CONFIG_TEMPLATE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/cmake/cifpp-config.cmake.in)
+
+configure_package_config_file(
+    ${CONFIG_TEMPLATE_FILE} ${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake
+    INSTALL_DESTINATION ${CIFPP_INSTALL_CMAKEDIR}
+    PATH_VARS CIFPP_DATA_DIR)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY AnyNewerVersion)
+
+install(
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
+    DESTINATION ${CIFPP_INSTALL_CMAKEDIR})
 
 if(CIFPP_DOWNLOAD_CCD)
     # download the components.cif file from CCD
@@ -470,76 +538,9 @@ if(CIFPP_DOWNLOAD_CCD)
     endif()
 endif()
 
-# # Install rules
-# install(TARGETS cifpp
-#     EXPORT cifpp
-#     FILE_SET cifpp_classic DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-
-# if(MSVC AND BUILD_SHARED_LIBS)
-#     install(
-#         FILES $<TARGET_PDB_FILE:cifpp>
-#         DESTINATION ${CMAKE_INSTALL_LIBDIR}
-#         OPTIONAL)
-# endif()
-
-# # Clean up old config files (with old names)
-# file(GLOB OLD_CONFIG_FILES
-#     ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppConfig*.cmake
-#     ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppTargets*.cmake)
-
-# if(OLD_CONFIG_FILES)
-#     message(
-#         STATUS "cifpp: Installation will remove old config files: ${OLD_CONFIG_FILES}")
-#     install(CODE "file(REMOVE ${OLD_CONFIG_FILES})")
-# endif()
-
-# install(EXPORT cifpp
-#     NAMESPACE cifpp::
-#     FILE "cifpp-targets.cmake"
-#     DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
-
-# install(
-#     FILES ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ddl.dic
-#     ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_pdbx.dic
-#     ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ma.dic
-#     DESTINATION ${CIFPP_DATA_INSTALL_DIR})
-
-# if(CIFPP_DATA_DIR AND CIFPP_DOWNLOAD_CCD)
-#     install(FILES ${COMPONENTS_CIF}
-#         DESTINATION ${CIFPP_DATA_INSTALL_DIR})
-# endif()
-
-# set(CONFIG_TEMPLATE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/cmake/cifpp-config.cmake.in)
-
-# configure_package_config_file(
-#     ${CONFIG_TEMPLATE_FILE} ${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake
-#     INSTALL_DESTINATION ${CIFPP_CMAKE_INSTALL_DIR}
-#     PATH_VARS CIFPP_DATA_DIR)
-
-# install(
-#     FILES "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake"
-#     "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
-#     DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
-
-# set_target_properties(
-#     cifpp
-#     PROPERTIES VERSION ${PROJECT_VERSION}
-#     SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
-#     INTERFACE_cifpp_MAJOR_VERSION ${PROJECT_VERSION_MAJOR})
-
-# set_property(
-#     TARGET cifpp
-#     APPEND
-#     PROPERTY COMPATIBLE_INTERFACE_STRING cifpp_MAJOR_VERSION)
-
-# write_basic_package_version_file(
-#     "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
-#     VERSION ${PROJECT_VERSION}
-#     COMPATIBILITY AnyNewerVersion)
-
-# if(BUILD_TESTING AND PROJECT_IS_TOP_LEVEL)
-#     add_subdirectory(test)
-# endif()
+if(BUILD_TESTING AND PROJECT_IS_TOP_LEVEL)
+    add_subdirectory(test)
+endif()
 
 # Optionally install the update scripts for CCD and dictionary files
 if(CIFPP_INSTALL_UPDATE_SCRIPT)

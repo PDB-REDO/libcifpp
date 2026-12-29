@@ -84,7 +84,7 @@ namespace cif
 /// and "q /= rhs;" means "q = q * inverse_of(rhs);"
 ///
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 class quaternion_type
 {
   public:
@@ -394,7 +394,7 @@ class quaternion_type
 /// > happen however.
 ///
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 inline quaternion_type<T> spherical(T const &rho, T const &theta, T const &phi1, T const &phi2)
 {
 	T cos_phi1 = std::cos(phi1);
@@ -412,7 +412,7 @@ inline quaternion_type<T> spherical(T const &rho, T const &theta, T const &phi1,
 }
 
 /// @brief By default we use the float version of a quaternion
-using quaternion = quaternion_type<float>;
+CIFPP_EXPORT using quaternion = quaternion_type<float>;
 
 // --------------------------------------------------------------------
 
@@ -428,7 +428,7 @@ using quaternion = quaternion_type<float>;
 /// @endcode
 ///
 
-template <typename F>
+CIFPP_EXPORT template <typename F>
 struct point_type
 {
 	/// @brief the value type of the x, y and z members
@@ -709,13 +709,13 @@ struct point_type
 };
 
 /// @brief By default we use points with float value_type
-using point = point_type<float>;
+CIFPP_EXPORT using point = point_type<float>;
 
 // --------------------------------------------------------------------
 // several standard 3d operations
 
 /// @brief return the squared distance between points @a a and @a b
-template <typename F1, typename F2>
+CIFPP_EXPORT template <typename F1, typename F2>
 constexpr auto distance_squared(const point_type<F1> &a, const point_type<F2> &b)
 {
 	return (a.m_x - b.m_x) * (a.m_x - b.m_x) +
@@ -724,7 +724,7 @@ constexpr auto distance_squared(const point_type<F1> &a, const point_type<F2> &b
 }
 
 /// @brief return the distance between points @a a and @a b
-template <typename F1, typename F2>
+CIFPP_EXPORT template <typename F1, typename F2>
 constexpr auto distance(const point_type<F1> &a, const point_type<F2> &b)
 {
 	return std::sqrt(
@@ -734,14 +734,14 @@ constexpr auto distance(const point_type<F1> &a, const point_type<F2> &b)
 }
 
 /// @brief return the dot product between the vectors @a a and @a b
-template <typename F1, typename F2>
+CIFPP_EXPORT template <typename F1, typename F2>
 inline constexpr auto dot_product(const point_type<F1> &a, const point_type<F2> &b)
 {
 	return a.m_x * b.m_x + a.m_y * b.m_y + a.m_z * b.m_z;
 }
 
 /// @brief return the cross product between the vectors @a a and @a b
-template <typename F1, typename F2>
+CIFPP_EXPORT template <typename F1, typename F2>
 inline constexpr auto cross_product(const point_type<F1> &a, const point_type<F2> &b)
 {
 	return point_type<std::common_type_t<F1, F2>>(
@@ -751,21 +751,21 @@ inline constexpr auto cross_product(const point_type<F1> &a, const point_type<F2
 }
 
 /// @brief return the squared norm of point @a p
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr F norm_squared(const point_type<F> &p)
 {
 	return p.m_x * p.m_x + p.m_y * p.m_y + p.m_z * p.m_z;
 }
 
 /// @brief return the norm of point @a p
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr point_type<F> norm(const point_type<F> &p)
 {
 	return std::sqrt(norm_squared(p));
 }
 
 /// @brief return the point where two lines intersect, or an empty value if they don't intersect at all
-template <typename F>
+CIFPP_EXPORT template <typename F>
 std::optional<cif::point> line_line_intersection(const point_type<F> &p1,
 	const point_type<F> &p2, const point_type<F> &p3, const point_type<F> &p4)
 {
@@ -800,7 +800,7 @@ std::optional<cif::point> line_line_intersection(const point_type<F> &p1,
 }
 
 /// @brief return the angle in degrees between the vectors from point @a p2 to @a p1 and @a p2 to @a p3
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr auto angle(const point_type<F> &p1, const point_type<F> &p2, const point_type<F> &p3)
 {
 	point_type<F> v1 = p1 - p2;
@@ -812,7 +812,7 @@ constexpr auto angle(const point_type<F> &p1, const point_type<F> &p2, const poi
 /// @brief return the dihedral angle in degrees for the four points @a p1, @a p2, @a p3 and @a p4
 ///
 /// See https://en.wikipedia.org/wiki/Dihedral_angle for an explanation of what a dihedral angle is
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr auto dihedral_angle(const point_type<F> &p1, const point_type<F> &p2, const point_type<F> &p3, const point_type<F> &p4)
 {
 	point_type<F> v12 = p1 - p2; // vector from p2 to p1
@@ -840,7 +840,7 @@ constexpr auto dihedral_angle(const point_type<F> &p1, const point_type<F> &p2, 
 }
 
 /// @brief return the cosinus angle for the four points @a p1, @a p2, @a p3 and @a p4
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr auto cosinus_angle(const point_type<F> &p1, const point_type<F> &p2, const point_type<F> &p3, const point_type<F> &p4)
 {
 	point_type<F> v12 = p1 - p2;
@@ -852,7 +852,7 @@ constexpr auto cosinus_angle(const point_type<F> &p1, const point_type<F> &p2, c
 }
 
 /// @brief return the distance from point @a p to the line from @a l1 to @a l2
-template <typename F>
+CIFPP_EXPORT template <typename F>
 constexpr auto distance_point_to_line(const point_type<F> &l1, const point_type<F> &l2, const point_type<F> &p)
 {
 	auto line = l2 - l1;
@@ -865,7 +865,7 @@ constexpr auto distance_point_to_line(const point_type<F> &l1, const point_type<
 /// @brief return the smallest sphere around the points in @a pts
 ///
 /// If @a pts is empty, a zero-radius sphere at the origin is returned.
-std::tuple<point, float> smallest_sphere_around_points(std::vector<point> pts);
+CIFPP_EXPORT std::tuple<point, float> smallest_sphere_around_points(std::vector<point> pts);
 
 // --------------------------------------------------------------------
 ///
@@ -873,30 +873,30 @@ std::tuple<point, float> smallest_sphere_around_points(std::vector<point> pts);
 /// a random direction with a distance randomly chosen from a normal
 /// distribution with a stddev of offset.
 ///
-point nudge(point p, float offset);
+CIFPP_EXPORT point nudge(point p, float offset);
 
 // --------------------------------------------------------------------
 
 /// @brief Return a quaternion created from angle @a angle and axis @a axis
-quaternion construct_from_angle_axis(float angle, point axis);
+CIFPP_EXPORT quaternion construct_from_angle_axis(float angle, point axis);
 
 /// @brief Return a tuple of an angle and an axis for quaternion @a q
-std::tuple<float, point> quaternion_to_angle_axis(quaternion q);
+CIFPP_EXPORT std::tuple<float, point> quaternion_to_angle_axis(quaternion q);
 
 /// @brief Given four points and an angle, return the quaternion required to rotate
 /// point p4 along the p2-p3 axis and around point p3 to obtain the required within
 /// an accuracy of esd
-quaternion construct_for_dihedral_angle(point p1, point p2, point p3, point p4,
+CIFPP_EXPORT quaternion construct_for_dihedral_angle(point p1, point p2, point p3, point p4,
 	float angle, float esd);
 
 /// @brief Return the point that is the centroid of all the points in @a pts
 /// @throws std::invalid_argument if @a pts is empty
-point centroid(const std::vector<point> &pts);
+CIFPP_EXPORT point centroid(const std::vector<point> &pts);
 
 /// @brief Move all the points in @a pts so that their centroid is at the origin
 /// (0, 0, 0) and return the offset used (the former centroid)
 /// @throws std::invalid_argument if @a pts is empty
-point center_points(std::vector<point> &pts);
+CIFPP_EXPORT point center_points(std::vector<point> &pts);
 
 /// @brief Returns how the two sets of points @a a and \b b can be aligned
 ///
@@ -905,10 +905,10 @@ point center_points(std::vector<point> &pts);
 /// @result     The quaternion which should be applied to the points in @a a to
 ///             obtain the best superposition.
 /// @throws std::invalid_argument if @a a and @a b are empty or have different sizes
-quaternion align_points(const std::vector<point> &a, const std::vector<point> &b);
+CIFPP_EXPORT quaternion align_points(const std::vector<point> &a, const std::vector<point> &b);
 
 /// @brief The RMSd for the points in @a a and @a b
 /// @throws std::invalid_argument if @a a and @a b are empty or have different sizes
-double RMSd(const std::vector<point> &a, const std::vector<point> &b);
+CIFPP_EXPORT double RMSd(const std::vector<point> &a, const std::vector<point> &b);
 
 } // namespace cif

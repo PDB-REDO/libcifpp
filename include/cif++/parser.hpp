@@ -53,15 +53,15 @@
 namespace cif
 {
 
-class category;
-class datablock;
-class file;
-class validator;
+CIFPP_EXPORT class category;
+CIFPP_EXPORT class datablock;
+CIFPP_EXPORT class file;
+CIFPP_EXPORT class validator;
 
 // --------------------------------------------------------------------
 
 /// Exception that is thrown when the mmCIF file contains a parsing error
-class parse_error : public std::runtime_error
+CIFPP_EXPORT class parse_error : public std::runtime_error
 {
   public:
 	/// @brief constructor
@@ -88,7 +88,7 @@ class parse_error : public std::runtime_error
 
 // TODO: Need to implement support for transformed long lines
 
-class sac_parser
+CIFPP_EXPORT class sac_parser
 {
   public:
 	/// @cond
@@ -445,7 +445,7 @@ class sac_parser
 /// This parser will create the cif::file, cif::datablock and cif::category
 /// objects required to contain all data
 ///
-class parser : public sac_parser
+CIFPP_EXPORT class parser : public sac_parser
 {
   public:
 	/// @brief constructor, generates data into @a file from @a is using validator @a v

@@ -7,7 +7,11 @@
 #include "test-main.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include <cif++/pdb.hpp>
+#endif
 
 #include "../src/pdb/pdb_record.hpp"
 

@@ -55,7 +55,7 @@ namespace cif
 ///
 /// @tparam M The type of the derived class
 ///
-template <typename M>
+CIFPP_EXPORT template <typename M>
 class matrix_expression // NOLINT(bugprone-crtp-constructor-accessibility)
 {
   public:
@@ -155,7 +155,7 @@ class matrix_expression // NOLINT(bugprone-crtp-constructor-accessibility)
 /// element m i,j is mapped to [i * n + j] and thus storage is row major
 ///
 
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 class matrix : public matrix_expression<matrix<F>>
 {
   public:
@@ -242,7 +242,7 @@ class matrix : public matrix_expression<matrix<F>>
 /// element m i,j is mapped to [i * n + j] and thus storage is row major
 ///
 
-template <typename F, std::size_t M, std::size_t N>
+CIFPP_EXPORT template <typename F, std::size_t M, std::size_t N>
 class matrix_fixed : public matrix_expression<matrix_fixed<F, M, N>>
 {
   public:
@@ -315,11 +315,11 @@ class matrix_fixed : public matrix_expression<matrix_fixed<F, M, N>>
 };
 
 /// typedef of a fixed matrix of size 3x3
-template <typename F>
+CIFPP_EXPORT template <typename F>
 using matrix3x3 = matrix_fixed<F, 3, 3>;
 
 /// typedef of a fixed matrix of size 4x4
-template <typename F>
+CIFPP_EXPORT template <typename F>
 using matrix4x4 = matrix_fixed<F, 4, 4>;
 
 // --------------------------------------------------------------------
@@ -332,7 +332,7 @@ using matrix4x4 = matrix_fixed<F, 4, 4>;
 /// matrix is m x n, addressing i,j is 0 <= i < m and 0 <= j < n
 /// element m i,j is mapped to [i * n + j] and thus storage is row major
 ///
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 class symmetric_matrix : public matrix_expression<symmetric_matrix<F>>
 {
   public:
@@ -391,7 +391,7 @@ class symmetric_matrix : public matrix_expression<symmetric_matrix<F>>
 /// matrix is m x n, addressing i,j is 0 <= i < m and 0 <= j < n
 /// element m i,j is mapped to [i * n + j] and thus storage is row major
 ///
-template <typename F, std::size_t M>
+CIFPP_EXPORT template <typename F, std::size_t M>
 class symmetric_matrix_fixed : public matrix_expression<symmetric_matrix_fixed<F, M>>
 {
   public:
@@ -436,18 +436,18 @@ class symmetric_matrix_fixed : public matrix_expression<symmetric_matrix_fixed<F
 };
 
 /// typedef of a fixed symmetric matrix of size 3x3
-template <typename F>
+CIFPP_EXPORT template <typename F>
 using symmetric_matrix3x3 = symmetric_matrix_fixed<F, 3>;
 
 /// typedef of a fixed symmetric matrix of size 4x4
-template <typename F>
+CIFPP_EXPORT template <typename F>
 using symmetric_matrix4x4 = symmetric_matrix_fixed<F, 4>;
 
 // --------------------------------------------------------------------
 
 /// A transposed matrix view
 
-template <typename M>
+CIFPP_EXPORT template <typename M>
 class transposed_matrix : public cif::matrix_expression<transposed_matrix<M>>
 {
   public:
@@ -480,7 +480,7 @@ class transposed_matrix : public cif::matrix_expression<transposed_matrix<M>>
 /// matrix is m x n, addressing i,j is 0 <= i < m and 0 <= j < n
 /// element m i,j is mapped to [i * n + j] and thus storage is row major
 ///
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 class identity_matrix : public matrix_expression<identity_matrix<F>>
 {
   public:
@@ -515,7 +515,7 @@ class identity_matrix : public matrix_expression<identity_matrix<F>>
 /// @tparam M1 Type of matrix 1
 /// @tparam M2 Type of matrix 2
 ///
-template <typename M1, typename M2>
+CIFPP_EXPORT template <typename M1, typename M2>
 class matrix_subtraction : public matrix_expression<matrix_subtraction<M1, M2>>
 {
   public:
@@ -543,7 +543,7 @@ class matrix_subtraction : public matrix_expression<matrix_subtraction<M1, M2>>
 };
 
 /// operator to subtract two matrices and return a matrix expression
-template <typename M1, typename M2>
+CIFPP_EXPORT template <typename M1, typename M2>
 auto operator-(const matrix_expression<M1> &m1, const matrix_expression<M2> &m2)
 {
 	return matrix_subtraction(m1, m2);
@@ -555,7 +555,7 @@ auto operator-(const matrix_expression<M1> &m1, const matrix_expression<M2> &m2)
 /// @tparam M1 Type of matrix 1
 /// @tparam M2 Type of matrix 2
 ///
-template <typename M1, typename M2>
+CIFPP_EXPORT template <typename M1, typename M2>
 class matrix_matrix_multiplication : public matrix_expression<matrix_matrix_multiplication<M1, M2>>
 {
   public:
@@ -594,7 +594,7 @@ class matrix_matrix_multiplication : public matrix_expression<matrix_matrix_mult
 /// @tparam M1 Type of matrix
 /// @tparam M2 Type of scalar value
 ///
-template <typename M, typename T>
+CIFPP_EXPORT template <typename M, typename T>
 class matrix_scalar_multiplication : public matrix_expression<matrix_scalar_multiplication<M, T>>
 {
   public:
@@ -623,7 +623,7 @@ class matrix_scalar_multiplication : public matrix_expression<matrix_scalar_mult
 };
 
 /// First implementation of operator*, enabled if the second parameter is a scalar
-template <typename M1, typename T>
+CIFPP_EXPORT template <typename M1, typename T>
 auto operator*(const matrix_expression<M1> &m, T v)
 	requires(std::is_floating_point_v<T>)
 {
@@ -631,7 +631,7 @@ auto operator*(const matrix_expression<M1> &m, T v)
 }
 
 /// First implementation of operator*, enabled if the second parameter is not a scalar and thus must be a matrix, right?
-template <typename M1, typename M2>
+CIFPP_EXPORT template <typename M1, typename M2>
 auto operator*(const matrix_expression<M1> &m1, const matrix_expression<M2> &m2)
 	requires(not std::is_floating_point_v<M2>)
 {
@@ -641,7 +641,7 @@ auto operator*(const matrix_expression<M1> &m1, const matrix_expression<M2> &m2)
 // --------------------------------------------------------------------
 
 /// A sub-view on a matrix
-template <typename M2>
+CIFPP_EXPORT template <typename M2>
 class sub_matrix : public matrix_expression<sub_matrix<M2>>
 {
   public:
@@ -675,11 +675,11 @@ class sub_matrix : public matrix_expression<sub_matrix<M2>>
 ///
 /// @note This is currently only implemented for fixed matrices of size 3x3
 ///
-template <typename M>
+CIFPP_EXPORT template <typename M>
 auto determinant(const M &m);
 
 /// Implementation of the determinant function for fixed size matrices of size 3x3
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 auto determinant(const matrix3x3<F> &m)
 {
 	return (m(0, 0) * ((m(1, 1) * m(2, 2) - m(1, 2) * m(2, 1))) +
@@ -688,7 +688,7 @@ auto determinant(const matrix3x3<F> &m)
 }
 
 /// Implementation of the determinant function for fixed size matrices of size 4x4
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 F determinant(const matrix4x4<F> &m)
 {
 	return m(0, 0) * determinant(matrix3x3<F>(sub_matrix<decltype(m)>(m, 0, 0))) -
@@ -703,11 +703,11 @@ F determinant(const matrix4x4<F> &m)
 ///
 /// @note This is currently only implemented for fixed matrices of size 3x3
 ///
-template <typename M>
+CIFPP_EXPORT template <typename M>
 M inverse(const M &m);
 
 /// Implementation of the inverse function for fixed size matrices of size 3x3
-template <typename F = float>
+CIFPP_EXPORT template <typename F = float>
 matrix3x3<F> inverse(const matrix3x3<F> &m)
 {
 	F det = determinant(m);
@@ -734,7 +734,7 @@ matrix3x3<F> inverse(const matrix3x3<F> &m)
 ///
 /// @tparam M Type of matrix
 ///
-template <typename M>
+CIFPP_EXPORT template <typename M>
 class matrix_cofactors : public matrix_expression<matrix_cofactors<M>>
 {
   public:

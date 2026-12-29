@@ -71,11 +71,11 @@
 namespace cif
 {
 
-class datablock;
-class validator;
-struct category_validator;
-struct item_validator;
-struct link_validator;
+CIFPP_EXPORT class datablock;
+CIFPP_EXPORT class validator;
+CIFPP_EXPORT struct category_validator;
+CIFPP_EXPORT struct item_validator;
+CIFPP_EXPORT struct link_validator;
 
 // --------------------------------------------------------------------
 // special exceptions
@@ -84,7 +84,7 @@ struct link_validator;
 /// to insert a row with values that would introduce a duplicate key
 /// in the index. Of course, this can only happen if a @ref category_validator
 /// has been defined for this category.
-class duplicate_key_error : public std::runtime_error
+CIFPP_EXPORT class duplicate_key_error : public std::runtime_error
 {
   public:
 	///
@@ -100,7 +100,7 @@ class duplicate_key_error : public std::runtime_error
 
 /// @brief A missing_key_error is thrown when an attempt is made
 /// to create an index when one of the key items is missing.
-class missing_key_error : public std::runtime_error
+CIFPP_EXPORT class missing_key_error : public std::runtime_error
 {
   public:
 	///
@@ -125,7 +125,7 @@ class missing_key_error : public std::runtime_error
 
 /// @brief A multiple_results_error is throw when you request a single
 /// row using a query but the query contains more than exactly one row.
-class multiple_results_error : public std::runtime_error
+CIFPP_EXPORT class multiple_results_error : public std::runtime_error
 {
   public:
 	///
@@ -146,7 +146,7 @@ class multiple_results_error : public std::runtime_error
 /// after which this class can validate contained data and use an
 /// index to keep key values unique.
 
-class category
+CIFPP_EXPORT class category
 {
   public:
 	/// @cond

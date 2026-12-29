@@ -56,15 +56,15 @@
 namespace cif
 {
 
-class category;
-class row;
+CIFPP_EXPORT class category;
+CIFPP_EXPORT class row;
 
 // --------------------------------------------------------------------
 
 ///
 /// The primitive types as known in libcifpp.
 ///
-enum class item_value_type
+CIFPP_EXPORT enum class item_value_type
 {
 	/// Integer, stored as int64_t
 	INT,
@@ -85,18 +85,18 @@ enum class item_value_type
 // --------------------------------------------------------------------
 
 /// @cond
-template <typename T>
+CIFPP_EXPORT template <typename T>
 concept IntegralType = (std::is_integral_v<std::remove_cvref_t<T>> and not std::is_same_v<std::remove_cvref_t<T>, bool>);
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 concept FloatType = std::is_floating_point_v<std::remove_cvref_t<T>>;
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 concept StringType = (std::is_assignable_v<std::string, T> and not std::is_integral_v<T> and not std::is_floating_point_v<T>);
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 inline constexpr bool is_optional_v = false;
-template <typename T>
+CIFPP_EXPORT template <typename T>
 inline constexpr bool is_optional_v<std::optional<T>> = true;
 /// @endcond
 
@@ -106,7 +106,7 @@ inline constexpr bool is_optional_v<std::optional<T>> = true;
 /// larger than 7 characters. 99% of the character strings in a typical
 /// mmCIF file are 7 bytes or less, so this saves a lot of memory allocations.
 
-class item_value
+CIFPP_EXPORT class item_value
 {
   public:
 	/// Construct an item_value containing the @ref INAPPLICABLE value.
@@ -602,9 +602,11 @@ class item_value
 	/// @endcond
 };
 
+CIFPP_EXPORT std::ostream &operator<<(std::ostream &os, const item_value &v);
+
 static_assert(sizeof(item_value) == 16, "item_value should be 16 bytes");
 
-class item
+CIFPP_EXPORT class item
 {
   public:
 	/// @brief Default constructor, empty item
@@ -687,7 +689,7 @@ class item
 /// @brief This is item_handle, it is used to access the data stored in
 /// item_value's in rows
 
-struct item_handle
+CIFPP_EXPORT struct item_handle
 {
   public:
 	item_handle() = delete;

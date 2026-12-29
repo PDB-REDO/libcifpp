@@ -28,8 +28,12 @@
 
 #include "test-main.hpp"
 
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include <cif++/utilities.hpp>
 #include <cif++/compound.hpp>
+#endif
 
 std::filesystem::path gTestDir;
 

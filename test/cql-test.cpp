@@ -6,10 +6,17 @@
 
 #include "test-main.hpp"
 
+#include <iostream>
+#include <list>
+
 #include <catch2/catch_test_macros.hpp>
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include <cif++/cif++.hpp>
 #include <cif++/cql.hpp>
 #include <cif++/utilities.hpp>
+#endif
 
 // --------------------------------------------------------------------
 

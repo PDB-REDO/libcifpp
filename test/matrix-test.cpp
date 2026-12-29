@@ -4,11 +4,17 @@
  * Copyright (c) 2025 NKI/AVL, Netherlands Cancer Institute
  */
 
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include "cif++/matrix.hpp"
+#include <cif++/cif++.hpp>
+#endif
 #include "test-main.hpp"
 
+#include <iostream>
+
 #include <catch2/catch_test_macros.hpp>
-#include <cif++/cif++.hpp>
 
 TEST_CASE("m1")
 {

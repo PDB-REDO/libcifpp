@@ -47,7 +47,7 @@
 namespace cif
 {
 
-class validator;
+CIFPP_EXPORT class validator;
 
 // --------------------------------------------------------------------
 
@@ -56,7 +56,7 @@ class validator;
 ///
 ///
 
-class datablock : public std::list<category>
+CIFPP_EXPORT class datablock : public std::list<category>
 {
   public:
 	datablock() = default;

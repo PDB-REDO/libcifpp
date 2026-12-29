@@ -23,59 +23,68 @@
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 if(NOT (Catch2_FOUND OR TARGET Catch2))
-	find_package(Catch2 3 QUIET)
+    find_package(Catch2 3 QUIET)
 
-	if(NOT Catch2_FOUND)
-		FetchContent_Declare(
-			Catch2
-			GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-			GIT_TAG v3.4.0)
+    if(NOT Catch2_FOUND)
+        FetchContent_Declare(
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG v3.4.0)
 
-		FetchContent_MakeAvailable(Catch2)
+        FetchContent_MakeAvailable(Catch2)
 
-		target_compile_features(Catch2 PRIVATE cxx_std_23)
-	endif()
+        target_compile_features(Catch2 PRIVATE cxx_std_23)
+    endif()
 endif()
 
 list(
-	APPEND
-	CIFPP_tests
-	unit-v2
-	unit-3d
-	model
-	query
-	rename-compound
-	sugar
-	spinner
-	reconstruction
-	validate-pdbx
-	cql
-	matrix
-	cif2pdb
+    APPEND
+    CIFPP_tests
+    unit-v2
+    unit-3d
+    model
+    query
+    rename-compound
+    sugar
+    spinner
+    reconstruction
+    validate-pdbx
+    cql
+    matrix
+    cif2pdb
 )
 
 add_library(test-main OBJECT "${CMAKE_CURRENT_SOURCE_DIR}/test-main.cpp")
 
-target_link_libraries(test-main cifpp::cifpp Catch2::Catch2)
+if(CIFPP_BUILD_CXX_MODULE)
+    target_link_libraries(test-main cifpp::cifpp-module Catch2::Catch2)
+else()
+    target_link_libraries(test-main cifpp::cifpp Catch2::Catch2)
+endif()
 
 foreach(CIFPP_TEST IN LISTS CIFPP_tests)
-	set(CIFPP_TEST "${CIFPP_TEST}-test")
-	set(CIFPP_TEST_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/${CIFPP_TEST}.cpp")
+    set(CIFPP_TEST "${CIFPP_TEST}-test")
+    set(CIFPP_TEST_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/${CIFPP_TEST}.cpp")
 
-	add_executable(
-		${CIFPP_TEST} ${CIFPP_TEST_SOURCE} $<TARGET_OBJECTS:test-main>)
+    add_executable(
+        ${CIFPP_TEST} ${CIFPP_TEST_SOURCE} $<TARGET_OBJECTS:test-main>)
 
-	target_link_libraries(${CIFPP_TEST} PRIVATE cifpp::cifpp Catch2::Catch2)
+	if(CIFPP_BUILD_CXX_MODULE)
+		target_link_libraries(${CIFPP_TEST} cifpp::cifpp-module Catch2::Catch2)
+	else()
+		target_link_libraries(${CIFPP_TEST} cifpp::cifpp Catch2::Catch2)
+	endif()
+	
 	target_include_directories(${CIFPP_TEST} PRIVATE "${EIGEN_INCLUDE_DIR}")
-	target_compile_features(${CIFPP_TEST} PUBLIC cxx_std_23)
+    target_compile_features(${CIFPP_TEST} PUBLIC cxx_std_23)
 
-	if(MSVC)
-		# Specify unwind semantics so that MSVC knowns how to handle exceptions
-		target_compile_options(${CIFPP_TEST} PRIVATE /EHsc)
-	endif()
+    if(MSVC)
+        # Specify unwind semantics so that MSVC knowns how to handle exceptions
+        target_compile_options(${CIFPP_TEST} PRIVATE /EHsc)
+    endif()
 
-	if(NOT (CIFPP_TEST STREQUAL "spinner-test"))
-		add_test(NAME ${CIFPP_TEST}
-			COMMAND $<TARGET_FILE:${CIFPP_TEST}> --data-dir ${CMAKE_CURRENT_SOURCE_DIR})
-	endif()
+    if(NOT (CIFPP_TEST STREQUAL "spinner-test"))
+        add_test(NAME ${CIFPP_TEST}
+            COMMAND $<TARGET_FILE:${CIFPP_TEST}> --data-dir ${CMAKE_CURRENT_SOURCE_DIR})
+    endif()
 endforeach()

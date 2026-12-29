@@ -62,7 +62,7 @@ namespace cif
 ///
 ///
 
-class file : public std::list<datablock>
+CIFPP_EXPORT class file : public std::list<datablock>
 {
   public:
 	file() = default;

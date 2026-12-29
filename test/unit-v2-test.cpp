@@ -8,7 +8,11 @@
 
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include <cif++/cif++.hpp>
+#endif
 #include <cstring>
 #include <exception>
 #include <limits>

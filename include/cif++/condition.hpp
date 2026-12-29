@@ -125,7 +125,7 @@ namespace cif
 /// @param cat The category whose items to return
 /// @return iset The set of item names
 ///
-iset get_category_items(const category &cat);
+CIFPP_EXPORT iset get_category_items(const category &cat);
 
 ///
 /// @brief Get the item index for item @a col in category @a cat
@@ -134,7 +134,7 @@ iset get_category_items(const category &cat);
 /// @param col The name of the item
 /// @return uint16_t The index, if item is found
 ///
-std::optional<uint16_t> get_item_ix(const category &cat, std::string_view col);
+CIFPP_EXPORT std::optional<uint16_t> get_item_ix(const category &cat, std::string_view col);
 
 ///
 /// @brief Return whether the item @a col in category @a cat has a primitive type of *uchar*
@@ -144,7 +144,7 @@ std::optional<uint16_t> get_item_ix(const category &cat, std::string_view col);
 /// @return true If the primitive type is of type *uchar*
 /// @return false If the primitive type is not of type *uchar*
 ///
-bool is_item_type_uchar(const category &cat, std::string_view col);
+CIFPP_EXPORT bool is_item_type_uchar(const category &cat, std::string_view col);
 
 // --------------------------------------------------------------------
 // some more templates to be able to do querying
@@ -181,7 +181,7 @@ namespace detail
 /// @brief The interface class for conditions. This uses the bridge pattern,
 /// which means the implementation is in the member m_impl
 ///
-class condition
+CIFPP_EXPORT class condition
 {
   public:
 	/// @cond
@@ -868,7 +868,7 @@ namespace detail
 ///
 /// @brief Create a condition containing the logical AND of conditions @a a and @a b
 ///
-inline condition operator and(condition &&a, condition &&b)
+CIFPP_EXPORT inline condition operator and(condition &&a, condition &&b)
 {
 	if (a.m_impl and b.m_impl)
 		return condition(new detail::and_condition_impl(std::move(a), std::move(b)));
@@ -880,7 +880,7 @@ inline condition operator and(condition &&a, condition &&b)
 ///
 /// @brief Create a condition containing the logical OR of conditions @a a and @a b
 ///
-inline condition operator or(condition &&a, condition &&b)
+CIFPP_EXPORT inline condition operator or(condition &&a, condition &&b)
 {
 	if (a.m_impl and b.m_impl)
 	{
@@ -921,7 +921,7 @@ inline condition operator or(condition &&a, condition &&b)
 /// @endcode
 ///
 
-struct empty_type
+CIFPP_EXPORT struct empty_type
 {
 };
 
@@ -933,13 +933,13 @@ struct empty_type
 /// @endcode
 ///
 
-inline constexpr empty_type null = empty_type();
+CIFPP_EXPORT inline constexpr empty_type null = empty_type();
 
 ///
 /// @brief Class to use in creating conditions, creates a reference to a item or item
 ///
 ///
-struct key
+CIFPP_EXPORT struct key
 {
 	///
 	/// @brief Construct a new key object using @a item_name as name
@@ -978,13 +978,13 @@ struct key
 };
 
 /// concept to check for numeric data
-template <typename T>
+CIFPP_EXPORT template <typename T>
 concept Numeric = ((std::is_floating_point_v<T> or std::is_integral_v<T>) and not std::is_same_v<T, bool>);
 
 ///
 /// @brief Operator to create an equals condition based on a key @a key and a value @a value
 ///
-inline condition operator==(const key &key, const item_value &value)
+CIFPP_EXPORT inline condition operator==(const key &key, const item_value &value)
 {
 	if (not value.empty())
 		return condition(new detail::key_equals_condition_impl({ key.m_item_name, value }));
@@ -995,7 +995,7 @@ inline condition operator==(const key &key, const item_value &value)
 ///
 /// @brief Operator to create a not equals condition based on a key @a key and a value @a value
 ///
-inline condition operator!=(const key &key, const item_value &value)
+CIFPP_EXPORT inline condition operator!=(const key &key, const item_value &value)
 {
 	return condition(new detail::not_condition_impl(operator==(key, value)));
 }
@@ -1003,7 +1003,7 @@ inline condition operator!=(const key &key, const item_value &value)
 ///
 /// @brief Operator to create a greater than condition based on a key @a key and a value @a v
 ///
-template <Numeric T>
+CIFPP_EXPORT template <Numeric T>
 condition operator>(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
@@ -1015,7 +1015,7 @@ condition operator>(const key &key, const T &v)
 ///
 /// @brief Operator to create a greater than or equals condition based on a key @a key and a value @a v
 ///
-template <Numeric T>
+CIFPP_EXPORT template <Numeric T>
 condition operator>=(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
@@ -1027,7 +1027,7 @@ condition operator>=(const key &key, const T &v)
 ///
 /// @brief Operator to create a less than condition based on a key @a key and a value @a v
 ///
-template <Numeric T>
+CIFPP_EXPORT template <Numeric T>
 condition operator<(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
@@ -1039,7 +1039,7 @@ condition operator<(const key &key, const T &v)
 ///
 /// @brief Operator to create a less than or equals condition based on a key @a key and a value @a v
 ///
-template <Numeric T>
+CIFPP_EXPORT template <Numeric T>
 condition operator<=(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
@@ -1051,7 +1051,7 @@ condition operator<=(const key &key, const T &v)
 ///
 /// @brief Operator to create a greater than condition based on a key @a key and a value @a v
 ///
-inline condition operator>(const key &key, std::string_view v)
+CIFPP_EXPORT inline condition operator>(const key &key, std::string_view v)
 {
 	return condition(new detail::key_compare_condition_impl(
 		key.m_item_name, [item_name = key.m_item_name, v = std::string(v)](const_row_handle r, bool icase)
@@ -1062,7 +1062,7 @@ inline condition operator>(const key &key, std::string_view v)
 ///
 /// @brief Operator to create a greater than or equals condition based on a key @a key and a value @a v
 ///
-inline condition operator>=(const key &key, std::string_view v)
+CIFPP_EXPORT inline condition operator>=(const key &key, std::string_view v)
 {
 	return condition(new detail::key_compare_condition_impl(
 		key.m_item_name, [item_name = key.m_item_name, v = std::string(v)](const_row_handle r, bool icase)
@@ -1073,7 +1073,7 @@ inline condition operator>=(const key &key, std::string_view v)
 ///
 /// @brief Operator to create a less than condition based on a key @a key and a value @a v
 ///
-inline condition operator<(const key &key, std::string_view v)
+CIFPP_EXPORT inline condition operator<(const key &key, std::string_view v)
 {
 	return condition(new detail::key_compare_condition_impl(
 		key.m_item_name, [item_name = key.m_item_name, v = std::string(v)](const_row_handle r, bool icase)
@@ -1084,7 +1084,7 @@ inline condition operator<(const key &key, std::string_view v)
 ///
 /// @brief Operator to create a less than or equals condition based on a key @a key and a value @a v
 ///
-inline condition operator<=(const key &key, std::string_view v)
+CIFPP_EXPORT inline condition operator<=(const key &key, std::string_view v)
 {
 	return condition(new detail::key_compare_condition_impl(
 		key.m_item_name, [item_name = key.m_item_name, v = std::string(v)](const_row_handle r, bool icase)
@@ -1095,7 +1095,7 @@ inline condition operator<=(const key &key, std::string_view v)
 ///
 /// @brief Operator to create a condition based on a key @a key and a regular expression @a rx
 ///
-inline condition operator==(const key &key, const std::regex &rx)
+CIFPP_EXPORT inline condition operator==(const key &key, const std::regex &rx)
 {
 	return condition(new detail::key_matches_condition_impl(key.m_item_name, rx));
 }
@@ -1103,7 +1103,7 @@ inline condition operator==(const key &key, const std::regex &rx)
 ///
 /// @brief Operator to create a condition based on a key @a key which should be empty/null
 ///
-inline condition operator==(const key &key, const empty_type &)
+CIFPP_EXPORT inline condition operator==(const key &key, const empty_type &)
 {
 	return condition(new detail::key_is_empty_condition_impl(key.m_item_name));
 }
@@ -1111,7 +1111,7 @@ inline condition operator==(const key &key, const empty_type &)
 ///
 /// @brief Operator to create a condition based on a key @a key which should be not empty/null
 ///
-inline condition operator!=(const key &key, const empty_type &)
+CIFPP_EXPORT inline condition operator!=(const key &key, const empty_type &)
 {
 	return condition(new detail::key_is_not_empty_condition_impl(key.m_item_name));
 }
@@ -1120,7 +1120,7 @@ inline condition operator!=(const key &key, const empty_type &)
 /// @brief Create a condition to search any item for a value @a v if @a v contains a value
 /// compare to null if not.
 ///
-template <typename T>
+CIFPP_EXPORT template <typename T>
 condition operator==(const key &key, const std::optional<T> &v)
 {
 	if (v.has_value())
@@ -1133,7 +1133,7 @@ condition operator==(const key &key, const std::optional<T> &v)
 /// @brief Create a condition to search any item for a value @a v if @a v contains a value
 /// compare to null if not.
 ///
-template <typename T>
+CIFPP_EXPORT template <typename T>
 condition operator!=(const key &key, const std::optional<T> &v)
 {
 	if (v.has_value())
@@ -1145,13 +1145,13 @@ condition operator!=(const key &key, const std::optional<T> &v)
 ///
 /// @brief Operator to create a boolean opposite of the condition in @a rhs
 ///
-inline condition operator not(condition &&rhs)
+CIFPP_EXPORT inline condition operator not(condition &&rhs)
 {
 	return condition(new detail::not_condition_impl(std::move(rhs)));
 }
 
 /// @cond
-struct any_type
+CIFPP_EXPORT struct any_type
 {
 };
 /// @endcond
@@ -1164,12 +1164,12 @@ struct any_type
 /// auto r = cat.find(cif::any == "foo");
 /// @endcode
 ///
-inline constexpr any_type any = any_type{};
+CIFPP_EXPORT inline constexpr any_type any = any_type{};
 
 ///
 /// @brief Create a condition to search any item for a value @a v
 ///
-template <typename T>
+CIFPP_EXPORT template <typename T>
 condition operator==(const any_type &, const T &v)
 {
 	return condition(new detail::any_is_condition_impl<T>(v));
@@ -1178,7 +1178,7 @@ condition operator==(const any_type &, const T &v)
 ///
 /// @brief Create a condition to search any item for a regular expression @a rx
 ///
-inline condition operator==(const any_type &, const std::regex &rx)
+CIFPP_EXPORT inline condition operator==(const any_type &, const std::regex &rx)
 {
 	return condition(new detail::any_matches_condition_impl(rx));
 }
@@ -1186,7 +1186,7 @@ inline condition operator==(const any_type &, const std::regex &rx)
 ///
 /// @brief Create a condition to return all rows
 ///
-inline condition all()
+CIFPP_EXPORT inline condition all()
 {
 	return condition(new detail::all_condition_impl());
 }
@@ -1200,7 +1200,7 @@ namespace literals
 	/// @param length The length of @a text
 	/// @return key The cif::key created
 	///
-	inline key operator""_key(const char *text, std::size_t length)
+	CIFPP_EXPORT inline key operator""_key(const char *text, std::size_t length)
 	{
 		return key(std::string(text, length));
 	}

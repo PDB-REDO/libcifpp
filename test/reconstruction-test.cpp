@@ -24,10 +24,13 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include "cif++/utilities.hpp"
-#include "test-main.hpp"
-
 #include <cif++/cif++.hpp>
+#endif
+#include "test-main.hpp"
 
 #include <filesystem>
 #include <iostream>

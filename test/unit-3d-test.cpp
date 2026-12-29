@@ -4,8 +4,12 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include "cif++/cif++.hpp"
 #include "cif++/symmetry.hpp"
+#endif
 #include "test-main.hpp"
 
 #include <catch2/catch_test_macros.hpp>

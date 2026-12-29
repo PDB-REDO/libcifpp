@@ -56,13 +56,13 @@
 namespace cif::cql
 {
 
-class connection;
+CIFPP_EXPORT class connection;
 struct result_impl;
 
 // --------------------------------------------------------------------
 
 /// Reference to a field in the result set
-class field_ref final
+CIFPP_EXPORT class field_ref final
 {
   public:
 	/// The name of the field
@@ -127,7 +127,7 @@ class field_ref final
 // --------------------------------------------------------------------
 
 /// A reference to a row in the result set
-class row_ref final
+CIFPP_EXPORT class row_ref final
 {
   public:
 	/// Iterator for the items in this row
@@ -255,7 +255,7 @@ class row_ref final
 // --------------------------------------------------------------------
 
 /// The result set, containing the result of a query
-class result
+CIFPP_EXPORT class result
 {
   public:
 	// --------------------------------------------------------------------
@@ -414,7 +414,7 @@ class result
 // --------------------------------------------------------------------
 
 /// Helper class to allow access to the data as a stream
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 class cql_iterator_proxy : public cif::iterator_proxy<Ts...>
 {
   public:
@@ -435,7 +435,7 @@ class cql_iterator_proxy : public cif::iterator_proxy<Ts...>
 /// Transaction class.
 /// At construction, this class starts a transaction on the connection
 /// and at exit an automatic rollback is done, unless commit was called.
-class transaction final
+CIFPP_EXPORT class transaction final
 {
   public:
 	/// @brief Constructor
@@ -478,7 +478,7 @@ class transaction final
 
 /// This connection class creates a SQLite environment with the data in
 /// the provided datablock as tables.
-class connection final
+CIFPP_EXPORT class connection final
 {
   public:
 	/// @brief Constructor
