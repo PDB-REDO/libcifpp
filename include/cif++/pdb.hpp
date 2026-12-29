@@ -26,10 +26,13 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/file.hpp"
 #include "cif++/validate.hpp"
 
 #include <system_error>
+#endif
 
 /// @file pdb.hpp
 ///
@@ -53,7 +56,7 @@ namespace cif::pdb
 /// @param file The path to the file to read
 /// @return A cif::file containing the parsed data
 
-file read(const std::filesystem::path &file);
+CIFPP_EXPORT file read(const std::filesystem::path &file);
 
 /// @brief Read a file in either mmCIF or PDB format from std::istream @a is,
 /// compressed or not, depending on the content.
@@ -61,25 +64,25 @@ file read(const std::filesystem::path &file);
 /// @param is The input stream to read from
 /// @return A cif::file containing the parsed data
 
-file read(std::istream &is);
+CIFPP_EXPORT file read(std::istream &is);
 
 ///
 /// @brief Read a file in legacy PDB format from std::istream @a is and
 /// put the data into @a cifFile
 ///
-void read_pdb_file(std::istream &pdbFile, cif::file &cifFile);
+CIFPP_EXPORT void read_pdb_file(std::istream &pdbFile, cif::file &cifFile);
 
 // mmCIF to PDB
 
 /// @brief Write out the data in @a db in legacy PDB format
 /// to std::ostream @a os
 ///
-void write(std::ostream &os, const datablock &db);
+CIFPP_EXPORT void write(std::ostream &os, const datablock &db);
 
 /// @brief Write out the data in @a f in legacy PDB format
 /// to std::ostream @a os
 ///
-inline void write(std::ostream &os, const file &f)
+CIFPP_EXPORT inline void write(std::ostream &os, const file &f)
 {
 	write(os, f.front());
 }
@@ -91,7 +94,7 @@ inline void write(std::ostream &os, const file &f)
 /// If extension of @a file is *.gz* the resulting file will
 /// be written in gzip compressed format.
 ///
-void write(const std::filesystem::path &file, const datablock &db);
+CIFPP_EXPORT void write(const std::filesystem::path &file, const datablock &db);
 
 /// @brief Write out the data in @a f to file @a file
 /// in legacy PDB format or mmCIF format, depending on the
@@ -100,7 +103,7 @@ void write(const std::filesystem::path &file, const datablock &db);
 /// If extension of @a file is *.gz* the resulting file will
 /// be written in gzip compressed format.
 ///
-inline void write(const std::filesystem::path &p, const file &f)
+CIFPP_EXPORT inline void write(const std::filesystem::path &p, const file &f)
 {
 	write(p, f.front());
 }
@@ -115,7 +118,7 @@ inline void write(const std::filesystem::path &p, const file &f)
 /// @param pdbx_file The cif::file that hopefully contains some valid data
 ///
 
-void fixup_pdbx(file &pdbx_file);
+CIFPP_EXPORT void fixup_pdbx(file &pdbx_file);
 
 ///
 /// @brief Quickly fix a PDB file that lacks some often needed categories
@@ -126,7 +129,7 @@ void fixup_pdbx(file &pdbx_file);
 /// @param v The validator to use
 ///
 
-void fixup_pdbx(file &pdbx_file, const validator &v);
+CIFPP_EXPORT void fixup_pdbx(file &pdbx_file, const validator &v);
 
 /// @brief Reconstruct all missing categories for an assumed PDBx file.
 ///
@@ -139,7 +142,7 @@ void fixup_pdbx(file &pdbx_file, const validator &v);
 /// @result Returns true if the resulting file is valid
 ///
 
-	bool reconstruct_pdbx(file &pdbx_file);
+	CIFPP_EXPORT bool reconstruct_pdbx(file &pdbx_file);
 
 	/// @brief Reconstruct all missing categories for an assumed PDBx file.
  ///
@@ -150,7 +153,7 @@ void fixup_pdbx(file &pdbx_file, const validator &v);
  /// @result Returns true if the resulting file is valid
  ///
 
-bool reconstruct_pdbx(file &pdbx_file, const validator &v);
+CIFPP_EXPORT bool reconstruct_pdbx(file &pdbx_file, const validator &v);
 
 /// @brief This is an extension to cif::validator, use the logic in common
 /// PDBx files to see if the file is internally consistent.
@@ -167,7 +170,7 @@ bool reconstruct_pdbx(file &pdbx_file, const validator &v);
 /// @result Returns true if the file was valid and consistent
 ///
 
-bool is_valid_pdbx_file(const file &pdbx_file);
+CIFPP_EXPORT bool is_valid_pdbx_file(const file &pdbx_file);
 
 /// @brief This is an extension to cif::validator, use the logic in common
 /// PDBx files to see if the file is internally consistent.
@@ -185,7 +188,7 @@ bool is_valid_pdbx_file(const file &pdbx_file);
 /// @result Returns true if the file was valid and consistent
 ///
 
-bool is_valid_pdbx_file(const file &pdbx_file, const validator &v);
+CIFPP_EXPORT bool is_valid_pdbx_file(const file &pdbx_file, const validator &v);
 
 /// @brief This is an extension to cif::validator, use the logic in common
 /// PDBx files to see if the file is internally consistent.
@@ -204,7 +207,7 @@ bool is_valid_pdbx_file(const file &pdbx_file, const validator &v);
 /// @result Returns true if the file was valid and consistent
 ///
 
-bool is_valid_pdbx_file(const file &pdbx_file, std::error_code &ec);
+CIFPP_EXPORT bool is_valid_pdbx_file(const file &pdbx_file, std::error_code &ec);
 
 /// @brief This is an extension to cif::validator, use the logic in common
 /// PDBx files to see if the file is internally consistent.
@@ -221,7 +224,7 @@ bool is_valid_pdbx_file(const file &pdbx_file, std::error_code &ec);
 /// @result Returns true if the file was valid and consistent
 ///
 
-bool is_valid_pdbx_file(const file &pdbx_file, const validator &v,
+CIFPP_EXPORT bool is_valid_pdbx_file(const file &pdbx_file, const validator &v,
 	std::error_code &ec);
 
 // --------------------------------------------------------------------
@@ -236,7 +239,7 @@ bool is_valid_pdbx_file(const file &pdbx_file, const validator &v,
 /// @param truncate_at The maximum length of the line returned
 ///
 
-std::string get_HEADER_line(const datablock &data, std::string::size_type truncate_at = 127);
+CIFPP_EXPORT std::string get_HEADER_line(const datablock &data, std::string::size_type truncate_at = 127);
 /// @brief Return the COMPND line for the data in @a data
 ///
 /// The line returned should be compatible with the legacy PDB
@@ -246,7 +249,7 @@ std::string get_HEADER_line(const datablock &data, std::string::size_type trunca
 /// @param truncate_at The maximum length of the line returned
 ///
 
-std::string get_COMPND_line(const datablock &data, std::string::size_type truncate_at = 127);
+CIFPP_EXPORT std::string get_COMPND_line(const datablock &data, std::string::size_type truncate_at = 127);
 /// @brief Return the SOURCE line for the data in @a data
 ///
 /// The line returned should be compatible with the legacy PDB
@@ -256,7 +259,7 @@ std::string get_COMPND_line(const datablock &data, std::string::size_type trunca
 /// @param truncate_at The maximum length of the line returned
 ///
 
-std::string get_SOURCE_line(const datablock &data, std::string::size_type truncate_at = 127);
+CIFPP_EXPORT std::string get_SOURCE_line(const datablock &data, std::string::size_type truncate_at = 127);
 /// @brief Return the AUTHOR line for the data in @a data
 ///
 /// The line returned should be compatible with the legacy PDB
@@ -265,7 +268,5 @@ std::string get_SOURCE_line(const datablock &data, std::string::size_type trunca
 /// @param data The datablock to use as source for the requested data
 /// @param truncate_at The maximum length of the line returned
 ///
-
-std::string get_AUTHOR_line(const datablock &data, std::string::size_type truncate_at = 127);
 
 } // namespace cif::pdb

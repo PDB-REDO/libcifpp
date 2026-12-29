@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/item.hpp"
 
 #include <array>
@@ -38,6 +40,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file row.hpp
 ///
@@ -86,7 +89,7 @@
 namespace cif
 {
 
-class category;
+CIFPP_EXPORT class category;
 
 namespace cql
 {
@@ -102,7 +105,7 @@ namespace detail
 // --------------------------------------------------------------------
 /// @brief the row class, this one is not directly accessible from the outside
 
-class row : public std::vector<item_value>
+CIFPP_EXPORT class row : public std::vector<item_value>
 {
   public:
 	explicit row(int64_t id)
@@ -154,7 +157,7 @@ class row : public std::vector<item_value>
 // --------------------------------------------------------------------
 /// @brief row_handle is the way to access data stored in rows
 
-class row_handle
+CIFPP_EXPORT class row_handle
 {
   public:
 	/// @cond
@@ -330,7 +333,7 @@ class row_handle
 
 /// A const version of row_handle.
 
-class const_row_handle
+CIFPP_EXPORT class const_row_handle
 {
   public:
 	/// @cond
@@ -523,7 +526,7 @@ namespace detail
 
 /// @brief similar to std::tie, assign values to each element in @a v from the
 /// result of a get on a row_handle.
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 auto tie(Ts &...v)
 {
 	return detail::tie_wrap<Ts &...>(std::forward<Ts &>(v)...);
@@ -538,7 +541,7 @@ auto tie(Ts &...v)
 /// group a list of item name and value pairs and pass it
 /// in one go to the constructing function.
 ///
-class row_initializer : public std::vector<item>
+CIFPP_EXPORT class row_initializer : public std::vector<item>
 {
   public:
 	/// @cond

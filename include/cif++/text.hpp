@@ -26,20 +26,22 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
-#include <charconv>
-#include <cstddef>
-#include <cstdint>
-#include <iterator>
-#include <set>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+# include <charconv>
+# include <cstddef>
+# include <cstdint>
+# include <iterator>
+# include <set>
+# include <sstream>
+# include <string>
+# include <string_view>
+# include <tuple>
+# include <type_traits>
+# include <utility>
+# include <vector>
+#endif
 
 /// @file text.hpp
 ///
@@ -55,25 +57,25 @@ namespace cif
 // our own case conversion routines.
 
 /// @brief return whether string @a is equal to string @a b ignoring changes in character case
-bool iequals(std::string_view a, std::string_view b) noexcept;
+CIFPP_EXPORT bool iequals(std::string_view a, std::string_view b) noexcept;
 
 /// @brief compare string @a is to string @a b ignoring changes in character case
-int icompare(std::string_view a, std::string_view b) noexcept;
+CIFPP_EXPORT int icompare(std::string_view a, std::string_view b) noexcept;
 
 /// @brief return whether string @a is equal to string @a b ignoring changes in character case
-bool iequals(const char *a, const char *b) noexcept;
+CIFPP_EXPORT bool iequals(const char *a, const char *b) noexcept;
 
 /// @brief compare string @a is to string @a b ignoring changes in character case
-int icompare(const char *a, const char *b) noexcept;
+CIFPP_EXPORT int icompare(const char *a, const char *b) noexcept;
 
 /// @brief convert the string @a s to lower case in situ
-void to_lower(std::string &s);
+CIFPP_EXPORT void to_lower(std::string &s);
 
 /// @brief return a lower case copy of string @a s
-std::string to_lower_copy(std::string_view s);
+CIFPP_EXPORT std::string to_lower_copy(std::string_view s);
 
 /// @brief convert the string @a s to upper case in situ
-void to_upper(std::string &s);
+CIFPP_EXPORT void to_upper(std::string &s);
 
 ///
 /// @brief Join the strings in the range [ @a a, @a e ) using
@@ -88,7 +90,7 @@ void to_upper(std::string &s);
 /// @endcode
 ///
 ///
-template <typename IterType>
+CIFPP_EXPORT template <typename IterType>
 std::string join(IterType b, IterType e, std::string_view sep)
 {
 	std::ostringstream s;
@@ -127,7 +129,7 @@ std::string join(IterType b, IterType e, std::string_view sep)
 /// @endcode
 ///
 ///
-template <typename V>
+CIFPP_EXPORT template <typename V>
 std::string join(const V &arr, std::string_view sep)
 {
 	return join(arr.begin(), arr.end(), sep);
@@ -150,7 +152,7 @@ std::string join(const V &arr, std::string_view sep)
 /// @endcode
 ///
 ///
-template <typename StringType = std::string_view>
+CIFPP_EXPORT template <typename StringType = std::string_view>
 std::vector<StringType> split(std::string_view s, std::string_view separators, bool suppress_empty = false)
 {
 	std::vector<StringType> result;
@@ -183,18 +185,18 @@ std::vector<StringType> split(std::string_view s, std::string_view separators, b
 /// The string @a with may be empty in which case each occurrence of @a what is simply
 /// deleted.
 ///
-void replace_all(std::string &s, std::string_view what, std::string_view with = {});
+CIFPP_EXPORT void replace_all(std::string &s, std::string_view what, std::string_view with = {});
 
 #if defined(__cpp_lib_starts_ends_with)
 
 /// @brief return whether string @a s starts with @a with
-inline bool starts_with(const std::string& s, std::string_view with)
+CIFPP_EXPORT inline bool starts_with(const std::string &s, std::string_view with)
 {
 	return s.starts_with(with);
 }
 
 /// @brief return whether string @a s ends with @a with
-inline bool ends_with(std::string_view s, std::string_view with)
+CIFPP_EXPORT inline bool ends_with(std::string_view s, std::string_view with)
 {
 	return s.ends_with(with);
 }
@@ -202,13 +204,13 @@ inline bool ends_with(std::string_view s, std::string_view with)
 #else
 
 /// @brief return whether string @a s starts with @a with
-inline bool starts_with(std::string s, std::string_view with)
+CIFPP_EXPORT inline bool starts_with(std::string s, std::string_view with)
 {
 	return s.compare(0, with.length(), with) == 0;
 }
 
 /// @brief return whether string @a s ends with @a with
-inline bool ends_with(std::string_view s, std::string_view with)
+CIFPP_EXPORT inline bool ends_with(std::string_view s, std::string_view with)
 {
 	return s.length() >= with.length() and s.compare(s.length() - with.length(), with.length(), with) == 0;
 }
@@ -218,7 +220,7 @@ inline bool ends_with(std::string_view s, std::string_view with)
 #if defined(__cpp_lib_string_contains)
 
 /// @brief return whether string @a s contains @a q
-inline bool contains(std::string_view s, std::string_view q)
+CIFPP_EXPORT inline bool contains(std::string_view s, std::string_view q)
 {
 	return s.contains(q);
 }
@@ -226,7 +228,7 @@ inline bool contains(std::string_view s, std::string_view q)
 #else
 
 /// @brief return whether string @a s contains @a q
-inline bool contains(std::string_view s, std::string_view q)
+CIFPP_EXPORT inline bool contains(std::string_view s, std::string_view q)
 {
 	return s.find(q) != std::string_view::npos;
 }
@@ -234,30 +236,30 @@ inline bool contains(std::string_view s, std::string_view q)
 #endif
 
 /// @brief return whether string @a s contains @a q ignoring character case
-bool icontains(std::string_view s, std::string_view q);
+CIFPP_EXPORT bool icontains(std::string_view s, std::string_view q);
 
 /// @brief trim white space at the start of string @a s in situ
-void trim_left(std::string &s);
+CIFPP_EXPORT void trim_left(std::string &s);
 
 /// @brief trim white space at the end of string @a s in situ
-void trim_right(std::string &s);
+CIFPP_EXPORT void trim_right(std::string &s);
 
 /// @brief trim white space at both the start and the end of string @a s in situ
-void trim(std::string &s);
+CIFPP_EXPORT void trim(std::string &s);
 
 /// @brief return a string trimmed of white space at the start of string @a s
-std::string trim_left_copy(std::string_view s);
+CIFPP_EXPORT std::string trim_left_copy(std::string_view s);
 
 /// @brief return a string trimmed of white space at the end of string @a s
-std::string trim_right_copy(std::string_view s);
+CIFPP_EXPORT std::string trim_right_copy(std::string_view s);
 
 /// @brief return a string trimmed of white space at both the start and the end of string @a s
-std::string trim_copy(std::string_view s);
+CIFPP_EXPORT std::string trim_copy(std::string_view s);
 
 // To make life easier, we also define iless and iset using iequals
 
 /// @brief an operator object you can use to compare strings ignoring their character case
-struct iless
+CIFPP_EXPORT struct iless
 {
 	/// @brief return the result of icompare for @a a and @a b
 	bool operator()(const std::string &a, const std::string &b) const
@@ -268,16 +270,16 @@ struct iless
 
 /// iset is a std::set of std::string but with a comparator that
 /// ignores character case.
-using iset = std::set<std::string, iless>;
+CIFPP_EXPORT using iset = std::set<std::string, iless>;
 
 // --------------------------------------------------------------------
 // This really makes a difference, having our own tolower routines
 
 /// @brief global list containing the lower case version of each ASCII character
-extern CIFPP_EXPORT const uint8_t kCharToLowerMap[256];
+CIFPP_EXPORT extern const uint8_t kCharToLowerMap[256];
 
 /// @brief a very fast tolower implementation
-inline char tolower(int ch)
+CIFPP_EXPORT inline char tolower(int ch)
 {
 	return static_cast<char>(kCharToLowerMap[static_cast<uint8_t>(ch)]);
 }
@@ -292,7 +294,7 @@ inline char tolower(int ch)
 /// cif 1.0 formatted data.
 ///
 
-[[deprecated("use split_item_name instead")]]
+CIFPP_EXPORT [[deprecated("use split_item_name instead")]]
 std::tuple<std::string, std::string> split_tag_name(std::string_view item_name);
 
 /// @brief return a tuple consisting of the category and item name for @a item_name
@@ -303,12 +305,12 @@ std::tuple<std::string, std::string> split_tag_name(std::string_view item_name);
 /// cif 1.0 formatted data.
 ///
 
-std::tuple<std::string, std::string> split_item_name(std::string_view item_name);
+CIFPP_EXPORT std::tuple<std::string, std::string> split_item_name(std::string_view item_name);
 
 // --------------------------------------------------------------------
 
 /// @brief generate a cif name, used e.g. to generate asym_id's
-std::string cif_id_for_number(int number);
+CIFPP_EXPORT std::string cif_id_for_number(int number);
 
 // --------------------------------------------------------------------
 
@@ -318,7 +320,7 @@ std::string cif_id_for_number(int number);
 /// a dynamic programming approach to get the most efficient filling of
 /// the space.
 ///
-std::vector<std::string> word_wrap(const std::string &text, std::size_t width);
+CIFPP_EXPORT std::vector<std::string> word_wrap(const std::string &text, std::size_t width);
 
 // --------------------------------------------------------------------
 
@@ -336,7 +338,7 @@ namespace detail
 
 	template <class Default, template <class...> class Op, class... Args>
 	struct detector<Default, std::void_t<Op<Args...>>, Op, Args...>
-		: std::true_type
+	    : std::true_type
 	{
 		using type = Op<Args...>;
 	};
@@ -356,10 +358,10 @@ namespace detail
 	constexpr bool is_detected_v = is_detected<Op, Args...>::value;
 } // namespace detail
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 using from_chars_function = decltype(std::from_chars(std::declval<const char *>(), std::declval<const char *>(), std::declval<T &>()));
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 struct std_charconv
 {
 	static std::from_chars_result from_chars(const char *a, const char *b, T &d)
@@ -368,26 +370,26 @@ struct std_charconv
 	}
 };
 
-template <typename T, typename = void>
+CIFPP_EXPORT template <typename T, typename = void>
 struct ff_charconv
 {
-	static std::from_chars_result from_chars(const char *a, const char *b, T &v)
+	static std::from_chars_result from_chars(const char * /* a */, const char * /* b */, T & /* v */)
 	{
 		static_assert(not std::same_as<T, T>, "from_chars is not supported for this type");
 		std::unreachable();
 	}
 };
 
-template <std::floating_point T>
+CIFPP_EXPORT template <std::floating_point T>
 struct ff_charconv<T>
 {
 	static std::from_chars_result from_chars(const char *a, const char *b, T &v);
 };
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 using charconv = std::conditional_t<detail::is_detected_v<from_chars_function, T>, std_charconv<T>, ff_charconv<T>>;
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 constexpr auto from_chars(const char *s, const char *e, T &v)
 {
 	return charconv<T>::from_chars(s, e, v);

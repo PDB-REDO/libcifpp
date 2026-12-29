@@ -26,8 +26,11 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include <ostream>
 #include <streambuf>
+#endif
 
 
 /// @file format.hpp
@@ -41,7 +44,7 @@ namespace cif
 // --------------------------------------------------------------------
 /// @brief A streambuf that fills out lines with spaces up until a specified width
 
-class fill_out_streambuf : public std::streambuf
+CIFPP_EXPORT class fill_out_streambuf : public std::streambuf
 {
   public:
 

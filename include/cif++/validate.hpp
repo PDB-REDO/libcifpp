@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 #include "cif++/item.hpp"
 #include "cif++/text.hpp"
@@ -43,6 +45,7 @@
 #include <system_error>
 #include <type_traits>
 #include <utility>
+#endif
 
 /// @file validate.hpp
 ///
@@ -56,8 +59,8 @@
 namespace cif
 {
 
-class category;
-struct category_validator;
+CIFPP_EXPORT class category;
+CIFPP_EXPORT struct category_validator;
 
 // --------------------------------------------------------------------
 // New: error_code
@@ -67,7 +70,7 @@ struct category_validator;
 ///
 /// @brief A stronly typed class containing the error codes reported by @ref cif::validator and friends
 ///
-enum class validation_error
+CIFPP_EXPORT enum class validation_error
 {
 	value_does_not_match_rx = 1,      ///< The value of an item does not conform to the regular expression specified for it
 	value_is_not_in_enumeration_list, ///< The value of an item is not in the list of values allowed
@@ -91,10 +94,10 @@ enum class validation_error
 ///
 /// @return The error category instance
 ///
-std::error_category &validation_category();
+CIFPP_EXPORT std::error_category &validation_category();
 
 /// Return a std::error_code for a validation error
-inline std::error_code make_error_code(validation_error e)
+CIFPP_EXPORT inline std::error_code make_error_code(validation_error e)
 {
 	return { std::to_underlying(e), validation_category() };
 }
@@ -102,7 +105,7 @@ inline std::error_code make_error_code(validation_error e)
 // --------------------------------------------------------------------
 
 /// Exception class for validation errors
-class validation_exception : public std::runtime_error
+CIFPP_EXPORT class validation_exception : public std::runtime_error
 {
   public:
 	// Constructors
@@ -134,7 +137,7 @@ class validation_exception : public std::runtime_error
 // --------------------------------------------------------------------
 
 /// @brief the primitive types known
-enum class DDL_PrimitiveType
+CIFPP_EXPORT enum class DDL_PrimitiveType
 {
 	Char,  ///< Text
 	UChar, ///< Text that is compared ignoring the character case
@@ -144,13 +147,13 @@ enum class DDL_PrimitiveType
 /// @brief Return the DDL_PrimitiveType encoded in @a s
 /// @param s The string to parse
 /// @return The parsed DDL_PrimitiveType
-DDL_PrimitiveType map_to_primitive_type(std::string_view s);
+CIFPP_EXPORT DDL_PrimitiveType map_to_primitive_type(std::string_view s);
 
 /// @brief Return the DDL_PrimitiveType encoded in @a s, error reporting variant
 /// @param s The string to parse
 /// @param ec Output parameter for error code if parsing fails
 /// @return The parsed DDL_PrimitiveType
-DDL_PrimitiveType map_to_primitive_type(std::string_view s, std::error_code &ec) noexcept;
+CIFPP_EXPORT DDL_PrimitiveType map_to_primitive_type(std::string_view s, std::error_code &ec) noexcept;
 
 struct regex_impl;
 
@@ -164,7 +167,7 @@ struct regex_impl;
 /// this type. Comparison is of course based on the primitive type.
 ///
 ///
-struct type_validator
+CIFPP_EXPORT struct type_validator
 {
 	std::string m_name;                 ///< The name of the type
 	DDL_PrimitiveType m_primitive_type; ///< The primitive_type of the type
@@ -218,7 +221,7 @@ struct type_validator
 /// @brief Item alias, items can be renamed over time
 ///
 
-struct item_alias
+CIFPP_EXPORT struct item_alias
 {
 	/// constructor
 	item_alias(std::string alias_name, std::string dictionary, std::string version)
@@ -248,7 +251,7 @@ struct item_alias
 /// values can be provided.
 ///
 ///
-struct item_validator
+CIFPP_EXPORT struct item_validator
 {
 	std::string m_item_name;           ///< The item name
 	bool m_mandatory;                  ///< Flag indicating this item is mandatory
@@ -286,7 +289,7 @@ struct item_validator
 /// Categories can have a key, a set of items that in combination
 /// should be unique.
 ///
-struct category_validator
+CIFPP_EXPORT struct category_validator
 {
 	std::string m_name;                            ///< The name of the category
 	std::vector<std::string> m_keys;               ///< The list of items that make up the key
@@ -321,7 +324,7 @@ struct category_validator
 /// Multiple links may be defined between two categories.
 ///
 ///
-struct link_validator
+CIFPP_EXPORT struct link_validator
 {
 	int m_link_group_id;                    ///< The link group ID
 	std::string m_parent_category;          ///< The name of the parent category
@@ -337,7 +340,7 @@ struct link_validator
 /// @brief The validator class combines all the link, category and item validator classes
 ///
 ///
-class validator
+CIFPP_EXPORT class validator
 {
   public:
 	///
@@ -478,7 +481,7 @@ class validator
 /// class to construct them. This class is a singleton.
 ///
 
-class validator_factory
+CIFPP_EXPORT class validator_factory
 {
   public:
 	/// @brief Return the singleton instance

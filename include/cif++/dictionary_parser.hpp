@@ -26,8 +26,11 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/validate.hpp"
 #include <iosfwd>
+#endif
 
 /// @file dictionary_parser.hpp
 ///
@@ -37,11 +40,11 @@
 namespace cif
 {
 
-class validator;
+CIFPP_EXPORT class validator;
 
 ///
 /// @brief Parse the contents of @a is and place content in validator @a v
 ///
-void parse_dictionary(validator &v, std::istream &is);
+CIFPP_EXPORT void parse_dictionary(validator &v, std::istream &is);
 
 } // namespace cif

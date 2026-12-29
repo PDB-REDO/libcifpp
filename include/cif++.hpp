@@ -35,5 +35,8 @@
 #warning "Using this file is deprecated, use #include <cif++/cif++.hpp> instead"
 
 // IWYU pragma: begin_exports
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/cif++.hpp"
+#endif
 // IWYU pragma: end_exports

@@ -2,33 +2,17 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
 #include "test-main.hpp"
 
 #include <algorithm>
 #include <catch2/catch_test_macros.hpp>
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include <cif++/cif++.hpp>
+#endif
 #include <cstring>
 #include <exception>
 #include <limits>
@@ -4205,13 +4189,6 @@ TEST_CASE("ctype-high-bit")
 	CHECK(cif::icontains("\xC3\xA9" "Zz", "zz"));
 }
 
-namespace cif::pdb
-{
-void createEntity(datablock &db);
-void createEntityIDs(datablock &db);
-void createEntityPoly(datablock &db);
-}
-
 TEST_CASE("dictionary-missing-category-id")
 {
 	std::istringstream dict(R"(
@@ -4247,6 +4224,7 @@ TEST_CASE("compound-empty-chem-comp")
 	CHECK(cif::compound_factory::instance().create("EMPTY") == nullptr);
 }
 
+#ifndef CIFPP_CXX_MODULE
 TEST_CASE("reconstruct-empty-entity-group")
 {
 	using namespace cif::literals;
@@ -4273,6 +4251,7 @@ TEST_CASE("reconstruct-empty-entity-group")
 		db["entity"].front()["id"].str());
 	CHECK(db["struct_asym"].find1<std::string>("id"_key == "B", "entity_id").empty());
 }
+#endif
 
 namespace
 {
@@ -4284,6 +4263,7 @@ namespace
 	};
 }
 
+#ifndef CIFPP_CXX_MODULE		
 TEST_CASE("reconstruct-unknown-polymer-compound")
 {
 	missing_report_guard guard;
@@ -4366,6 +4346,7 @@ TEST_CASE("reconstruct-identical-chains-share-entity")
 	CHECK(atom_site.find_first<std::string>("label_asym_id"_key == "A", "label_entity_id") ==
 		atom_site.find_first<std::string>("label_asym_id"_key == "B", "label_entity_id"));
 }
+#endif
 
 TEST_CASE("row-read-does-not-add-item")
 {

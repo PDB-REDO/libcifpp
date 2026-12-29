@@ -26,16 +26,18 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
-#include "cif++/matrix.hpp"
-#include "cif++/point.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
+# include "cif++/matrix.hpp"
+# include "cif++/point.hpp"
 
-#include <array>
-#include <cstdint>
-#include <string>
+# include <array>
+# include <cstdint>
+# include <string>
 
-#if defined(__cpp_impl_three_way_comparison)
-# include <utility>
+# if defined(__cpp_impl_three_way_comparison)
+#  include <utility>
+# endif
 #endif
 
 /// @file symmetry.hpp
@@ -50,7 +52,7 @@ namespace cif
 // --------------------------------------------------------------------
 
 /// @brief Apply matrix transformation @a m on point @a pt and return the result
-inline point operator*(const matrix3x3<float> &m, const point &pt)
+CIFPP_EXPORT inline point operator*(const matrix3x3<float> &m, const point &pt)
 {
 	return {
 		m(0, 0) * pt.m_x + m(0, 1) * pt.m_y + m(0, 2) * pt.m_z,
@@ -62,7 +64,7 @@ inline point operator*(const matrix3x3<float> &m, const point &pt)
 // --------------------------------------------------------------------
 
 /// @brief the space groups we know
-enum class space_group_name
+CIFPP_EXPORT enum class space_group_name
 {
 	full, ///< The *full* spacegroup
 	xHM,  ///< The *xHM* spacegroup
@@ -70,7 +72,7 @@ enum class space_group_name
 };
 
 /// @brief For each known spacegroup we define a structure like this
-struct space_group
+CIFPP_EXPORT struct space_group
 {
 	const char *name; ///< The name according to *full*
 	const char *xHM;  ///< The name according to *xHM*
@@ -79,10 +81,10 @@ struct space_group
 };
 
 /// @brief Global list of spacegroups
-extern CIFPP_EXPORT const space_group kSpaceGroups[];
+CIFPP_EXPORT extern const space_group kSpaceGroups[];
 
 /// @brief Global for the size of the list of spacegroups
-extern CIFPP_EXPORT const std::size_t kNrOfSpaceGroups;
+CIFPP_EXPORT extern const std::size_t kNrOfSpaceGroups;
 
 // --------------------------------------------------------------------
 
@@ -92,7 +94,7 @@ extern CIFPP_EXPORT const std::size_t kNrOfSpaceGroups;
 ///
 ///
 
-struct symop_data
+CIFPP_EXPORT struct symop_data
 {
 	/// @brief constructor
 	constexpr symop_data(const std::array<int, 15> &data) noexcept
@@ -179,7 +181,7 @@ struct symop_data
 /// we have an entry in this struct type. It contains the spacegroup
 /// number, the symmetry operations and the rotational number.
 ///
-struct symop_datablock
+CIFPP_EXPORT struct symop_datablock
 {
 	/// @brief constructor
 	constexpr symop_datablock(int spacegroup, int rotational_number, const std::array<int, 15> &rt_data) noexcept
@@ -200,20 +202,20 @@ struct symop_datablock
 static_assert(sizeof(symop_datablock) == sizeof(uint64_t), "Size of symop_data is wrong");
 
 /// @brief Global containing the list of known symmetry operations
-extern CIFPP_EXPORT const symop_datablock kSymopNrTable[];
+CIFPP_EXPORT extern const symop_datablock kSymopNrTable[];
 
 /// @brief Size of the list of known symmetry operations
-extern CIFPP_EXPORT const std::size_t kSymopNrTableSize;
+CIFPP_EXPORT extern const std::size_t kSymopNrTableSize;
 
 // --------------------------------------------------------------------
 // Some more symmetry related stuff here.
 
-class datablock;
+CIFPP_EXPORT class datablock;
 
-class cell;
-class spacegroup;
+CIFPP_EXPORT class cell;
+CIFPP_EXPORT class spacegroup;
 class rtop;
-struct sym_op;
+CIFPP_EXPORT struct sym_op;
 
 /// @brief A class that encapsulates the symmetry operations as used in PDB files,
 /// i.e. a rotational number and a translation vector.
@@ -226,7 +228,7 @@ struct sym_op;
 /// 1 always corresponds to the symmetry operation [x, y, z].
 ///
 
-struct sym_op
+CIFPP_EXPORT struct sym_op
 {
   public:
 	/// @brief constructor
@@ -300,7 +302,7 @@ namespace literals
 	/// @endcode
 	///
 	///
-	inline sym_op operator""_symop(const char *text, std::size_t length)
+	CIFPP_EXPORT inline sym_op operator""_symop(const char *text, std::size_t length)
 	{
 		return sym_op({ text, length });
 	}
@@ -319,7 +321,7 @@ namespace literals
 /// is created to do the actual calculations. That's faster and more
 /// precise.
 ///
-class transformation
+CIFPP_EXPORT class transformation
 {
   public:
 	/// @brief constructor taking a symop_data object @a data
@@ -372,6 +374,9 @@ class transformation
 	point m_translation;
 };
 
+CIFPP_EXPORT transformation operator*(const transformation &lhs, const transformation &rhs);
+CIFPP_EXPORT transformation inverse(const transformation &t);
+
 // --------------------------------------------------------------------
 // class cell
 
@@ -380,7 +385,7 @@ class transformation
 /// in a crystal
 ///
 
-class cell
+CIFPP_EXPORT class cell
 {
   public:
 	/// @brief constructor
@@ -412,19 +417,19 @@ class cell
 // --------------------------------------------------------------------
 
 /// @brief Return the spacegroup number from the *symmetry* category in datablock @a db
-int get_space_group_number(const datablock &db);
+CIFPP_EXPORT int get_space_group_number(const datablock &db);
 
 /// @brief Return the spacegroup number for spacegroup named @a spacegroup
-int get_space_group_number(std::string_view spacegroup);
+CIFPP_EXPORT int get_space_group_number(std::string_view spacegroup);
 
 /// @brief Return the spacegroup number for spacegroup named @a spacegroup assuming space_group_name @a type
-int get_space_group_number(std::string_view spacegroup, space_group_name type);
+CIFPP_EXPORT int get_space_group_number(std::string_view spacegroup, space_group_name type);
 
 ///
 /// @brief class to encapsulate the list of transformations making up a spacegroup
 ///
 ///
-class spacegroup : public std::vector<transformation>
+CIFPP_EXPORT class spacegroup : public std::vector<transformation>
 {
   public:
 	/// @brief constructor using the information in the *symmetry* category in datablock @a db
@@ -475,7 +480,7 @@ class spacegroup : public std::vector<transformation>
 /// information you need to do symmetry calculations in a crystal
 ///
 
-class crystal
+CIFPP_EXPORT class crystal
 {
   public:
 	/// @brief constructor using the information found in datablock @a db
@@ -527,13 +532,13 @@ class crystal
 // Symmetry operations on points
 
 /// @brief convenience function returning the fractional point @a pt in orthogonal coordinates for cell @a c
-inline point orthogonal(const point &pt, const cell &c)
+CIFPP_EXPORT inline point orthogonal(const point &pt, const cell &c)
 {
 	return c.get_orthogonal_matrix() * pt;
 }
 
 /// @brief convenience function returning the orthogonal point @a pt in fractional coordinates for cell @a c
-inline point fractional(const point &pt, const cell &c)
+CIFPP_EXPORT inline point fractional(const point &pt, const cell &c)
 {
 	return c.get_fractional_matrix() * pt;
 }

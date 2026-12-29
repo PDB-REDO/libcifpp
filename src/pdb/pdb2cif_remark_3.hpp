@@ -26,6 +26,7 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/datablock.hpp"
 #include "pdb_record.hpp"
 
@@ -33,6 +34,7 @@
 #include <initializer_list>
 #include <regex>
 #include <string>
+#endif
 
 // --------------------------------------------------------------------
 
@@ -63,7 +65,7 @@ class Remark3Parser
 	void storeRefineLsRestr(const char *type, std::initializer_list<const char *> values);
 	void updateRefineLsRestr(const char *type, std::initializer_list<const char *> values);
 
-	virtual void fixup() {}
+	virtual void fixup();
 
 	std::string mName;
 	std::string mExpMethod;

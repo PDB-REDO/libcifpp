@@ -26,7 +26,8 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
 #include <cstdint>
 #include <filesystem>
@@ -75,6 +76,7 @@
 
 # define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING 1
 #endif
+#endif
 
 /// @file utilities.hpp
 ///
@@ -92,23 +94,23 @@ namespace cif
 /// output. A value < 0 will make the library silent, even in error
 /// conditions.
 ///
-extern CIFPP_EXPORT int VERBOSE;
+CIFPP_EXPORT extern int VERBOSE;
 
 /// @brief Return the git 'build' number
-[[nodiscard]] std::string get_version_nr();
+CIFPP_EXPORT [[nodiscard]] std::string get_version_nr();
 
 /// @brief Return the width of the current output terminal, or 80 if it cannot be determined
-[[nodiscard]] uint32_t get_terminal_width();
+CIFPP_EXPORT [[nodiscard]] uint32_t get_terminal_width();
 
 /// @brief Return the width and height of the current output terminal, or { 80, 24 } if it cannot be determined
-[[nodiscard]] std::tuple<uint32_t, uint32_t> get_terminal_width_and_height();
+CIFPP_EXPORT [[nodiscard]] std::tuple<uint32_t, uint32_t> get_terminal_width_and_height();
 
 // --------------------------------------------------------------------
 
 namespace colour
 {
 	/// @brief The defined colours
-	enum colour_type
+	CIFPP_EXPORT enum colour_type
 	{
 		black,   ///< Black
 		red,     ///< Red
@@ -123,7 +125,7 @@ namespace colour
 	};
 
 	/// @brief The defined text styles
-	enum style_type
+	CIFPP_EXPORT enum style_type
 	{
 		bold = 1,       ///< Bold text
 		underlined = 4, ///< Underlined text
@@ -207,7 +209,7 @@ namespace colour
 /// @param st Text style to use
 ///
 
-template <typename T>
+CIFPP_EXPORT template <typename T>
 	requires std::is_assignable_v<std::string_view, T>
 inline auto coloured(T str,
 	colour::colour_type fg, colour::colour_type bg = colour::colour_type::none,
@@ -272,7 +274,7 @@ inline auto coloured(T str,
 /// with the total time spent.
 ///
 
-class progress_bar
+CIFPP_EXPORT class progress_bar
 {
   public:
 	progress_bar(const progress_bar &) = delete;
@@ -337,7 +339,7 @@ class progress_bar
 /// @return std::unique_ptr<std::istream> A pointer to the std::istream or empty if not found
 ///
 
-std::unique_ptr<std::istream> load_resource(const std::filesystem::path &name);
+CIFPP_EXPORT std::unique_ptr<std::istream> load_resource(const std::filesystem::path &name);
 
 ///
 /// @brief Add a file specified by @a dataFile as the data for resource @a name
@@ -348,7 +350,7 @@ std::unique_ptr<std::istream> load_resource(const std::filesystem::path &name);
 /// @param dataFile Path to a file containing the data
 ///
 
-void add_file_resource(const std::string &name, const std::filesystem::path &dataFile);
+CIFPP_EXPORT void add_file_resource(const std::string &name, const std::filesystem::path &dataFile);
 
 ///
 /// @brief List all the file resources added with cif::add_file_resource.
@@ -356,7 +358,7 @@ void add_file_resource(const std::string &name, const std::filesystem::path &dat
 /// @param os The std::ostream to write the directories to
 ///
 
-void list_file_resources(std::ostream &os);
+CIFPP_EXPORT void list_file_resources(std::ostream &os);
 
 ///
 /// @brief Add a directory to the list of search directories. This list is
@@ -365,7 +367,7 @@ void list_file_resources(std::ostream &os);
 /// @note See the [documentation on resources](https://pdb-redo.github.io/libcifpp/resources.html) for more information.
 ///
 
-void add_data_directory(const std::filesystem::path &dataDir);
+CIFPP_EXPORT void add_data_directory(const std::filesystem::path &dataDir);
 
 ///
 /// @brief List all the data directories, for error reporting on missing resources.
@@ -373,17 +375,17 @@ void add_data_directory(const std::filesystem::path &dataDir);
 /// @param os The std::ostream to write the directories to
 ///
 
-void list_data_directories(std::ostream &os);
+CIFPP_EXPORT void list_data_directories(std::ostream &os);
 
 /// Since not all compilers support std::spanstream yet...
 
 #if __cpp_lib_spanstream >= 202106L
 
-using ispanstream = std::ispanstream;
+CIFPP_EXPORT using ispanstream = std::ispanstream;
 
 #else
 
-struct spanbuf : public std::streambuf
+CIFPP_EXPORT struct spanbuf : public std::streambuf
 {
 	spanbuf(const std::span<const char> data)
 	{
@@ -394,7 +396,7 @@ struct spanbuf : public std::streambuf
 	}
 };
 
-struct ispanstream : public std::istream
+CIFPP_EXPORT struct ispanstream : public std::istream
 {
 	ispanstream(const std::span<const char> data)
 		: std::istream(&m_buffer)

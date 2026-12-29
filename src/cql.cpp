@@ -2,28 +2,9 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  * Copyright (c) 2025 NKI/AVL, Netherlands Cancer Institute
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 #include "cif++/item.hpp"
 
@@ -49,6 +30,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+#endif
 
 namespace cif::cql
 {
@@ -258,7 +240,7 @@ int connection_impl::Create(sqlite3 *db, void *pAux, int argc, const char *const
 
 // --------------------------------------------------------------------
 
-int connection_impl::Connect(sqlite3 *db, int argc, const char *const *argv, sqlite3_vtab **ppVtab, char **pzErr)
+int connection_impl::Connect(sqlite3 *db, int argc, const char *const *argv, sqlite3_vtab **ppVtab, char **/* pzErr */)
 {
 	if (argc < 3)
 		throw std::runtime_error("Insufficient arguments to module connect");
@@ -373,7 +355,7 @@ int connection_impl::Disconnect(sqlite3_vtab *pVtab)
 /*
 ** Constructor for a new templatevtab_cursor object.
 */
-int connection_impl::Open(sqlite3_vtab *pVtab, sqlite3_vtab_cursor **ppCursor)
+int connection_impl::Open(sqlite3_vtab */* pVtab */, sqlite3_vtab_cursor **ppCursor)
 {
 	auto cursor = std::make_unique<virtual_cursor>(sqlite3_vtab_cursor{});
 	*ppCursor = reinterpret_cast<sqlite3_vtab_cursor *>(cursor.release());
@@ -472,7 +454,7 @@ int connection_impl::Eof(sqlite3_vtab_cursor *cur)
 ** once prior to any call to templatevtabColumn() or templatevtabRowid() or
 ** templatevtabEof().
 */
-int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int idxNum, const char *idxStr, int argc, sqlite3_value **argv)
+int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int /* idxNum */, const char *idxStr, int /* argc */, sqlite3_value **/* argv */)
 {
 	auto pCur = reinterpret_cast<virtual_cursor *>(pVtabCursor);
 	auto pVTab = reinterpret_cast<virtual_table *>(pCur->base.pVtab);

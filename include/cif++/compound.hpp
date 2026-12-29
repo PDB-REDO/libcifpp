@@ -26,19 +26,21 @@
 
 #pragma once
 
-#include "cif++/datablock.hpp"
-#include "cif++/exports.hpp"
-#include "cif++/point.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/datablock.hpp"
+# include "cif++/export.hpp"
+# include "cif++/point.hpp"
 
-#include <atomic>
-#include <cstdint>
-#include <filesystem>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <vector>
+# include <atomic>
+# include <cstdint>
+# include <filesystem>
+# include <map>
+# include <memory>
+# include <mutex>
+# include <string>
+# include <string_view>
+# include <vector>
+#endif
 
 /// @file compound.hpp
 /// This file contains the definition for the class compound, encapsulating
@@ -58,13 +60,13 @@ namespace cif
 // --------------------------------------------------------------------
 
 class compound_factory_impl;
-class datablock;
-class file;
-enum atom_type : uint8_t;
+CIFPP_EXPORT class datablock;
+CIFPP_EXPORT class file;
+CIFPP_EXPORT enum atom_type : uint8_t;
 
 /// @brief The bond type or bond order as defined in the CCD
 
-enum class bond_type
+CIFPP_EXPORT enum class bond_type
 {
 	sing, ///< single bond
 	doub, ///< double bond
@@ -77,10 +79,10 @@ enum class bond_type
 };
 
 /// @brief return the string representation of @a bondType
-std::string bond_type_to_string(bond_type bondType);
+CIFPP_EXPORT std::string bond_type_to_string(bond_type bondType);
 
 /// @brief return the cif::bond_type for the string representation @a bondType
-bond_type parse_bond_type_from_string(const std::string &bondType);
+CIFPP_EXPORT bond_type parse_bond_type_from_string(const std::string &bondType);
 
 /// @brief The possible stereo config values for a compound_atom.
 ///
@@ -92,7 +94,7 @@ bond_type parse_bond_type_from_string(const std::string &bondType);
 /// > rotate the plane of polarized light to right are referred to as ‘R isomers’
 /// > and the molecules that rotate the plane of polarized light to left are
 /// > referred to ‘S isomers’.
-enum class stereo_config_type : uint8_t
+CIFPP_EXPORT enum class stereo_config_type : uint8_t
 {
 	N = 'N', ///< Not polarizing
 	R = 'R', ///< Rectus
@@ -100,16 +102,16 @@ enum class stereo_config_type : uint8_t
 };
 
 /// @brief return the string representation of @a stereo_config
-std::string to_string(stereo_config_type stereo_config);
+CIFPP_EXPORT std::string to_string(stereo_config_type stereo_config);
 
 /// @brief return the cif::stereo_config_type for the string representation @a stereo_config
-stereo_config_type parse_stereo_config_from_string(const std::string &stereo_config);
+CIFPP_EXPORT stereo_config_type parse_stereo_config_from_string(const std::string &stereo_config);
 
 /// --------------------------------------------------------------------
 /// @brief struct containing information about an atom in a chemical compound.
 /// This is a subset of the available information. Contact the author if you need more fields.
 
-struct compound_atom
+CIFPP_EXPORT struct compound_atom
 {
 	std::string id;                                           ///< Identifier for each atom in the chemical component
 	atom_type type_symbol;                                    ///< The element type for each atom in the chemical component.
@@ -131,7 +133,7 @@ struct compound_atom
 /// --------------------------------------------------------------------
 /// @brief struct containing information about the bonds
 
-struct compound_bond
+CIFPP_EXPORT struct compound_bond
 {
 	std::string atom_id[2];    ///< The ID's of the two atoms that define the bond.
 	bond_type type;            ///< The bond order of the chemical bond associated with the specified atoms.
@@ -147,7 +149,7 @@ struct compound_bond
 /// compound definitions by calling the push_dictionary function and
 /// pass it a valid CCD formatted file.
 
-class compound
+CIFPP_EXPORT class compound
 {
   public:
 	// accessors
@@ -207,7 +209,7 @@ class compound
 
 /// Use the compound_factory singleton instance to create compound objects
 
-class compound_factory
+CIFPP_EXPORT class compound_factory
 {
   public:
 	compound_factory(const compound_factory &) = delete;
@@ -309,8 +311,8 @@ class compound_factory
 
 	~compound_factory() = default;
 
-	CIFPP_EXPORT static const std::map<std::string, char> kAAMap, ///< Globally accessible static list of the default amino acids
-		kBaseMap;                                                 ///< Globally accessible static list of the default bases
+	static const std::map<std::string, char> kAAMap, ///< Globally accessible static list of the default amino acids
+		kBaseMap;                                    ///< Globally accessible static list of the default bases
 
 	/// Print out a message for a missing compound
 	void report_missing_compound(std::string_view compound_id);
@@ -354,7 +356,7 @@ class compound_factory
 /// @endcode
 ///
 
-class compound_source
+CIFPP_EXPORT class compound_source
 {
   public:
 	/// @brief Constructor

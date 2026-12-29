@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/atom_type.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/point.hpp"
@@ -36,6 +38,7 @@
 #if __cpp_lib_format
 # include <format>
 # include <utility>
+#endif
 #endif
 
 /// @file model.hpp
@@ -58,17 +61,17 @@
 
 namespace cif
 {
-class file;
+CIFPP_EXPORT class file;
 }
 
 namespace cif::mm
 {
 
-class atom;
-class residue;
-class monomer;
-class polymer;
-class structure;
+CIFPP_EXPORT class atom;
+CIFPP_EXPORT class residue;
+CIFPP_EXPORT class monomer;
+CIFPP_EXPORT class polymer;
+CIFPP_EXPORT class structure;
 
 // --------------------------------------------------------------------
 
@@ -86,7 +89,7 @@ class structure;
 /// differs by using a symmetry operator.
 ///
 
-class atom
+CIFPP_EXPORT class atom
 {
   private:
 	/// @cond
@@ -434,14 +437,16 @@ class atom
 	std::shared_ptr<atom_impl> m_impl;
 };
 
+CIFPP_EXPORT std::ostream &operator<<(std::ostream &os, const atom &atom);
+
 /// swap
-inline void swap(atom &a, atom &b) noexcept
+CIFPP_EXPORT inline void swap(atom &a, atom &b) noexcept
 {
 	a.swap(b);
 }
 
 /// Calculate the distance between atoms @a and @a b in ångström
-inline float distance(const atom &a, const atom &b)
+CIFPP_EXPORT inline float distance(const atom &a, const atom &b)
 {
 	return distance(a.get_location(), b.get_location());
 }
@@ -451,7 +456,7 @@ inline float distance(const atom &a, const atom &b)
 /// @note Use this whenever possible instead of simply using distance since
 /// this function does not have to calculate a square root which is expensive.
 ///
-inline float distance_squared(const atom &a, const atom &b)
+CIFPP_EXPORT inline float distance_squared(const atom &a, const atom &b)
 {
 	return distance_squared(a.get_location(), b.get_location());
 }
@@ -462,7 +467,7 @@ inline float distance_squared(const atom &a, const atom &b)
 /// @brief The entity types that can be found in a mmCIF file
 ///
 ///
-enum class EntityType
+CIFPP_EXPORT enum class EntityType
 {
 	Polymer,    ///< entity is a polymer
 	NonPolymer, ///< entity is not a polymer
@@ -480,7 +485,7 @@ enum class EntityType
 /// and sugar.
 ///
 
-class residue
+CIFPP_EXPORT class residue
 {
   public:
 	friend class structure;
@@ -630,6 +635,8 @@ class residue
 	/// @endcond
 };
 
+CIFPP_EXPORT std::ostream &operator<<(std::ostream &os, const residue &res);
+
 // --------------------------------------------------------------------
 
 ///
@@ -637,7 +644,7 @@ class residue
 ///
 ///
 
-class monomer : public residue
+CIFPP_EXPORT class monomer : public residue
 {
   public:
 	/// @brief constructor with actual values
@@ -753,7 +760,7 @@ class monomer : public residue
 /// @brief A polymer is simply a list of monomers
 ///
 ///
-class polymer : public std::vector<monomer>
+CIFPP_EXPORT class polymer : public std::vector<monomer>
 {
   public:
 	/// @brief Constructor
@@ -783,14 +790,14 @@ class polymer : public std::vector<monomer>
 // --------------------------------------------------------------------
 // sugar and branch, to describe glycosylation sites
 
-class branch;
+CIFPP_EXPORT class branch;
 
 ///
 /// @brief A sugar is a residue that is part of a glycosylation site
 ///
 ///
 
-class sugar : public residue
+CIFPP_EXPORT class sugar : public residue
 {
   public:
 	/// @brief constructor
@@ -873,7 +880,7 @@ class sugar : public residue
 /// up in the branch with its (almost always) C1 atom.
 ///
 ///
-class branch : public std::vector<sugar>
+CIFPP_EXPORT class branch : public std::vector<sugar>
 {
   public:
 	/// @brief constructor
@@ -934,7 +941,7 @@ class branch : public std::vector<sugar>
 };
 
 /// @brief Enumeration for controlling atom selection based on occupancy.
-enum class occupancy_policy
+CIFPP_EXPORT enum class occupancy_policy
 {
 	/// @brief Include all atoms regardless of their occupancy factor.
 	ALL = 0,
@@ -956,7 +963,7 @@ enum class occupancy_policy
 };
 
 /// When creating a structure, you can specify what to include using this options class.
-struct structure_open_options
+CIFPP_EXPORT struct structure_open_options
 {
 	bool skip_hydrogen = false;                              ///< Do not include hydrogen atoms in the structure object
 	bool skip_hetatom = false;                               ///< Do not include HET atoms in the structure object
@@ -975,7 +982,7 @@ struct structure_open_options
 /// if not otherwise specified.
 ///
 ///
-class structure
+CIFPP_EXPORT class structure
 {
   public:
 	/// @brief Read the structure from cif::file @a p

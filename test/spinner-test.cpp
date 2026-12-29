@@ -26,7 +26,11 @@
 
 #include "test-main.hpp"
 
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
 #include "cif++/utilities.hpp"
+#endif
 
 #include <random>
 #include <thread>

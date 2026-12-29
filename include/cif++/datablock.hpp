@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 
 #include <iosfwd>
@@ -35,6 +37,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file datablock.hpp
 /// Each valid mmCIF file contains at least one @ref cif::datablock.
@@ -44,7 +47,7 @@
 namespace cif
 {
 
-class validator;
+CIFPP_EXPORT class validator;
 
 // --------------------------------------------------------------------
 
@@ -53,7 +56,7 @@ class validator;
 ///
 ///
 
-class datablock : public std::list<category>
+CIFPP_EXPORT class datablock : public std::list<category>
 {
   public:
 	datablock() = default;

@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/condition.hpp"
 #include "cif++/row.hpp"
 
@@ -34,6 +36,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <type_traits>
+#endif
 
 /// @file iterator.hpp
 ///
@@ -48,7 +51,7 @@
 namespace cif
 {
 
-class category;
+CIFPP_EXPORT class category;
 
 // --------------------------------------------------------------------
 
@@ -61,7 +64,7 @@ class category;
 /// @tparam Category The category for this iterator
 /// @tparam Ts The types this iterator can be dereferenced to
 ///
-template <bool Const, typename... Ts>
+CIFPP_EXPORT template <bool Const, typename... Ts>
 class iterator_impl_base
 {
   public:
@@ -208,7 +211,7 @@ class iterator_impl_base
 ///
 /// @tparam Category The category for this iterator
 ///
-template <bool Const>
+CIFPP_EXPORT template <bool Const>
 class iterator_impl_base<Const>
 {
   public:
@@ -339,7 +342,7 @@ class iterator_impl_base<Const>
 /// @tparam T The type this iterator can be dereferenced to
 ///
 
-template <bool Const, typename T>
+CIFPP_EXPORT template <bool Const, typename T>
 class iterator_impl_base<Const, T>
 {
   public:
@@ -476,11 +479,11 @@ class iterator_impl_base<Const, T>
 // --------------------------------------------------------------------
 
 /// A non-const version of iterator_impl
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using iterator_impl = iterator_impl_base<false, Ts...>;
 
 /// A const version of iterator_impl
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using const_iterator_impl = iterator_impl_base<true, Ts...>;
 
 // --------------------------------------------------------------------
@@ -498,7 +501,7 @@ using const_iterator_impl = iterator_impl_base<true, Ts...>;
 /// @tparam Ts The types the iterators return. See class: iterator
 ///
 
-template <bool Const, typename... Ts>
+CIFPP_EXPORT template <bool Const, typename... Ts>
 class iterator_proxy_base
 {
   public:
@@ -555,11 +558,11 @@ class iterator_proxy_base
 // --------------------------------------------------------------------
 
 /// A non-const version of iterator_proxy_base
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using iterator_proxy = iterator_proxy_base<false, Ts...>;
 
 /// A const version of iterator_proxy_base
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using const_iterator_proxy = iterator_proxy_base<true, Ts...>;
 
 // --------------------------------------------------------------------
@@ -574,7 +577,7 @@ using const_iterator_proxy = iterator_proxy_base<true, Ts...>;
 /// @tparam category_type The category the iterators belong to
 /// @tparam Ts The types to which the iterators can be dereferenced
 ///
-template <bool Const, typename... Ts>
+CIFPP_EXPORT template <bool Const, typename... Ts>
 class conditional_iterator_proxy_base
 {
   public:
@@ -712,11 +715,11 @@ class conditional_iterator_proxy_base
 // --------------------------------------------------------------------
 
 /// A non-const version of conditional_iterator_proxy_base
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using conditional_iterator_proxy = conditional_iterator_proxy_base<false, Ts...>;
 
 /// A const version of conditional_iterator_proxy_base
-template <typename... Ts>
+CIFPP_EXPORT template <typename... Ts>
 using const_conditional_iterator_proxy = conditional_iterator_proxy_base<true, Ts...>;
 
 // --------------------------------------------------------------------
@@ -813,7 +816,7 @@ bool conditional_iterator_proxy_base<Const, Ts...>::empty() const
 	return mCBegin == mCEnd;
 }
 
-template <bool Const, typename... Ts>
+CIFPP_EXPORT template <bool Const, typename... Ts>
 void swap(conditional_iterator_proxy_base<Const, Ts...> &lhs, conditional_iterator_proxy_base<Const, Ts...> &rhs) noexcept
 {
 	std::swap(lhs.m_cat, rhs.m_cat);

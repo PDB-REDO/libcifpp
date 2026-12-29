@@ -31,21 +31,23 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <utility>
+# include <array>
+# include <cstdint>
+# include <limits>
+# include <stdexcept>
+# include <string>
+# include <utility>
+#endif
 
 namespace cif
 {
 
 /// @brief Atom type as an integer. All known elements are available as a constant.
 
-enum atom_type : uint8_t
+CIFPP_EXPORT enum atom_type : uint8_t
 {
 	Nn = 0, ///< Unknown
 
@@ -184,7 +186,7 @@ enum atom_type : uint8_t
 /// @brief An enum used to select the desired radius for an atom.
 /// All values are collected from the wikipedia pages on atom radii
 
-enum class radius_type
+CIFPP_EXPORT enum class radius_type
 {
 	calculated, ///< Calculated radius from theoretical models
 	empirical,  ///< Empirically measured covalent radii
@@ -202,23 +204,23 @@ enum class radius_type
 };
 
 /// @brief The number of radii per element which can be requested from atom_type_info
-constexpr std::size_t kRadiusTypeCount = std::to_underlying(radius_type::type_count);
+CIFPP_EXPORT constexpr std::size_t kRadiusTypeCount = std::to_underlying(radius_type::type_count);
 
 /// @brief An enum used to select either the effective or the crystal radius of an ion.
 /// See explanation on Wikipedia: https://en.wikipedia.org/wiki/Ionic_radius
 
-enum class ionic_radius_type
+CIFPP_EXPORT enum class ionic_radius_type
 {
 	effective, ///< Based on distance between ions in a crystal structure as determined by X-ray crystallography
 	crystal    ///< Calculated ion radius based on a function of ionic charge and spin
 };
 
 /// @brief Requests for an unknown radius value return kNA
-constexpr float kNA = std::numeric_limits<float>::quiet_NaN();
+CIFPP_EXPORT constexpr float kNA = std::numeric_limits<float>::quiet_NaN();
 
 /// @brief A struct holding the known information for all elements defined in atom_type
 
-struct atom_type_info
+CIFPP_EXPORT struct atom_type_info
 {
 	/// The type as an atom_type
 	atom_type type;
@@ -242,14 +244,14 @@ struct atom_type_info
 
 /// @brief Array of atom_type_info struct for each of the defined elements in atom_type
 
-extern CIFPP_EXPORT const atom_type_info kKnownAtoms[];
+CIFPP_EXPORT extern const atom_type_info kKnownAtoms[];
 
 // --------------------------------------------------------------------
 // AtomTypeTraits
 
 /// @brief A traits class to access information for known elements
 
-class atom_type_traits
+CIFPP_EXPORT class atom_type_traits
 {
   public:
 	/// @brief Constructor taking an atom_type @a a

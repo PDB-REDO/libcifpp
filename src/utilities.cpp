@@ -2,28 +2,9 @@
  * SPDX-License-Identifier: BSD-2-Clause
  *
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions are met:
- *
- * 1. Redistributions of source code must retain the above copyright notice, this
- *    list of conditions and the following disclaimer
- * 2. Redistributions in binary form must reproduce the above copyright notice,
- *    this list of conditions and the following disclaimer in the documentation
- *    and/or other materials provided with the distribution.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
- * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
- * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
- * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
- * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
- * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
- * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
- * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/utilities.hpp"
 
 #include "revision.hpp"
@@ -37,6 +18,7 @@
 #include <cstdlib>
 #include <deque>
 #include <exception>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <iomanip>
@@ -53,6 +35,7 @@
 #include <thread>
 #include <tuple>
 #include <utility>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -77,9 +60,11 @@ std::string get_version_nr()
 #if defined(_WIN32) or defined(__MINGW32__)
 }
 // clang-format off
+#ifndef CIFPP_CXX_MODULE
 # include <windows.h>
 # include <libloaderapi.h>
 # include <wincon.h>
+#endif
 // clang-format on
 
 namespace cif
@@ -125,9 +110,11 @@ void write_to_console(const std::string &s)
 
 #else
 
+#ifndef CIFPP_CXX_MODULE
 # include <climits>
 # include <sys/ioctl.h>
 # include <termios.h>
+#endif
 
 uint32_t get_terminal_width()
 {
@@ -836,7 +823,7 @@ class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 		return m_end - m_current;
 	}
 
-	pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which) override
+	pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode /* which */) override
 	{
 		switch (dir)
 		{
@@ -865,7 +852,7 @@ class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 		return m_current - m_begin;
 	}
 
-	pos_type seekpos(pos_type pos, std::ios_base::openmode which) override
+	pos_type seekpos(pos_type pos, std::ios_base::openmode /* which */) override
 	{
 		m_current = m_begin + pos;
 
