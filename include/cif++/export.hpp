@@ -1,5 +1,5 @@
 // SPDX-FileCopyrightText: NKI/AVL, Netherlands Cancer Institute 2026
-// SPDX-License-Identifier: BSL-1.0
+// SPDX-License-Identifier: BSD-2-Clause
 
 #pragma once
 

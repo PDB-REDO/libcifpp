@@ -10,12 +10,17 @@
 #include "cif++/cif++.hpp"
 
 #include <algorithm>
-#include <cstddef>
 #include <cctype>
+#include <cstddef>
+#include <cstdint>
 #include <exception>
+#include <initializer_list>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <optional>
+#include <regex>
+#include <string>
 #include <utility>
 #include <vector>
 #endif

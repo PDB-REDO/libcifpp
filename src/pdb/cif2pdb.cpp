@@ -18,10 +18,12 @@
 #include <exception>
 #include <filesystem>
 #include <format>
+#include <functional>
 #include <initializer_list>
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <print>
 #include <ranges>
 #include <regex>
 #include <set>
