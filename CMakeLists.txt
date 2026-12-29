@@ -263,78 +263,158 @@ endif()
 # Create a revision file, containing the current git version info
 write_version_header("${CMAKE_CURRENT_SOURCE_DIR}/src/" LIB_NAME "LibCIFPP")
 
+
+# Installation directories
+if(BUILD_FOR_CCP4)
+    set(CIFPP_DATA_DIR
+        "$ENV{CCP4}/share/libcifpp"
+        CACHE PATH "Directory where dictionary and other static data is stored")
+else()
+    set(CIFPP_DATA_DIR
+        "${CMAKE_INSTALL_FULL_DATADIR}/libcifpp"
+        CACHE PATH "Directory where dictionary and other static data is stored")
+endif()
+
+# Where the CMake package files are installed
+set(CIFPP_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/cifpp")
+
+# Install the data files in the configured data directory. Keep the default
+# relative to the install prefix so DESTDIR and --prefix keep working.
+if(NOT CIFPP_DATA_DIR OR CIFPP_DATA_DIR STREQUAL "${CMAKE_INSTALL_FULL_DATADIR}/libcifpp")
+    set(CIFPP_DATA_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/libcifpp")
+else()
+    set(CIFPP_DATA_INSTALL_DIR "${CIFPP_DATA_DIR}")
+endif()
+
+if(NOT PROJECT_IS_TOP_LEVEL)
+    set(CIFPP_SHARE_DIR ${CIFPP_DATA_DIR} PARENT_SCOPE)
+endif()
+
+if(UNIX AND NOT BUILD_FOR_CCP4)
+    if("${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr/local")
+        set(CIFPP_CACHE_DIR
+            "/var/cache/libcifpp"
+            CACHE PATH "The directory where downloaded data files are stored")
+    else()
+        set(CIFPP_CACHE_DIR
+            "${CMAKE_INSTALL_FULL_LOCALSTATEDIR}/cache/libcifpp"
+            CACHE PATH "The directory where downloaded data files are stored")
+    endif()
+
+    set(CIFPP_ETC_DIR
+        "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
+        CACHE PATH "The directory where the update configuration file is stored")
+else()
+    unset(CIFPP_CACHE_DIR)
+endif()
+
 # Sources
 file(GLOB_RECURSE cifpp_headers CONFIGURE_DEPENDS include/*.hpp)
 file(GLOB_RECURSE cifpp_modules CONFIGURE_DEPENDS include/*.cppm)
+
 file(GLOB_RECURSE cifpp_cpp CONFIGURE_DEPENDS src/*.cpp)
 file(GLOB_RECURSE cifpp_cxx CONFIGURE_DEPENDS src/*.cxx)
 
-add_library(cifpp ${cifpp_cpp})
-add_library(cifpp::cifpp ALIAS cifpp)
+function(create_library CIFPP_LIB MODULE)
 
-target_compile_features(cifpp PUBLIC cxx_std_23)
-if (CMAKE_CXX_MODULE_STD)
-	target_compile_definitions(cifpp PUBLIC USE_MODULE_STD)
-endif()
+    if(${MODULE})
+        add_library(${CIFPP_LIB} ${cifpp_cxx})
+        if(WIN32)
+            target_compile_definitions(${CIFPP_LIB} PRIVATE CIFPP_SHARED_BUILD)
+            set_target_properties(${CIFPP_LIB} PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+        endif()
+    else()
+        add_library(${CIFPP_LIB} ${cifpp_cpp})
+    endif()
+    add_library(${CIFPP_LIB}::${CIFPP_LIB} ALIAS ${CIFPP_LIB})
+
+    target_compile_features(${CIFPP_LIB} PUBLIC cxx_std_23)
+    if(CMAKE_CXX_MODULE_STD)
+        target_compile_definitions(${CIFPP_LIB} PUBLIC USE_MODULE_STD)
+    endif()
+
+    if(BUILD_SHARED_LIBS AND WIN32)
+        target_compile_definitions(zeem PRIVATE ZEEM_SHARED_BUILD)
+        set_target_properties(zeem PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
+    endif()
+
+    if(TARGET my-eigen3)
+        add_dependencies(${CIFPP_LIB} my-eigen3)
+    endif()
+
+    if(${MODULE})
+        target_sources(${CIFPP_LIB}
+            PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/symop_table_data.hpp
+            PUBLIC
+            FILE_SET cifpp_module TYPE CXX_MODULES
+            BASE_DIRS include
+            FILES ${CIFPP_INCLUDES})
+    else()
+        target_sources(${CIFPP_LIB}
+            PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/src/symop_table_data.hpp
+            PUBLIC
+            FILE_SET cifpp_classic TYPE HEADERS
+            BASE_DIRS include
+            FILES ${cifpp_headers})
+    endif()
+
+    if(MSVC)
+        target_compile_definitions(${CIFPP_LIB} PUBLIC NOMINMAX=1)
+    endif()
+
+    set_target_properties(${CIFPP_LIB} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    target_include_directories(
+        ${CIFPP_LIB}
+        PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+        PRIVATE "${EIGEN_INCLUDE_DIR}")
+
+    target_link_libraries(${CIFPP_LIB}
+        PUBLIC Threads::Threads $<$<TARGET_EXISTS:std::atomic>:std::atomic>
+        PRIVATE ZLIB::ZLIB)
+
+    if(LibLZMA_FOUND)
+        target_link_libraries(${CIFPP_LIB} PRIVATE LibLZMA::LibLZMA)
+        set(LIBLZMA_DEPENDENCY "find_dependency(LibLZMA REQUIRED)")
+    endif()
+
+    if(PCRE2_FOUND)
+        # target_link_libraries(${CIFPP_LIB} PRIVATE PkgConfig::PCRE2)
+        # Don't use that line above, use the primitive ones below instead
+        target_include_directories(${CIFPP_LIB} PRIVATE ${PCRE2_INCLUDE_DIRS})
+        target_link_libraries(${CIFPP_LIB} PRIVATE ${PCRE2_LINK_LIBRARIES})
+    else()
+        target_link_libraries(${CIFPP_LIB} PRIVATE $<BUILD_INTERFACE:pcre2s>)
+    endif()
+
+    if(NOT STD_CHARCONV_COMPILING)
+        get_target_property(FF_INC_DIR FastFloat::fast_float INTERFACE_INCLUDE_DIRECTORIES)
+        target_include_directories(${CIFPP_LIB} PRIVATE ${FF_INC_DIR})
+        target_compile_definitions(${CIFPP_LIB} PRIVATE USE_FAST_FLOAT)
+    endif()
+
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
+        target_link_options(${CIFPP_LIB} PRIVATE -undefined dynamic_lookup)
+    endif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
 
 
-if(TARGET my-eigen3)
-    add_dependencies(cifpp my-eigen3)
-endif()
+    if(CIFPP_DATA_DIR)
+        target_compile_definitions(${CIFPP_LIB} PUBLIC DATA_DIR="${CIFPP_DATA_DIR}")
+        set_target_properties(${CIFPP_LIB} PROPERTIES CIFPP_DATA_DIR ${CIFPP_DATA_DIR})
+    endif()
 
-target_sources(cifpp
-    PRIVATE ${project_sources}
-    ${CMAKE_CURRENT_SOURCE_DIR}/src/symop_table_data.hpp
-    PUBLIC
-    FILE_SET cifpp_headers TYPE HEADERS
-    BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include
-    FILES ${project_headers})
+    if(CIFPP_CACHE_DIR)
+        target_compile_definitions(${CIFPP_LIB} PUBLIC CACHE_DIR="${CIFPP_CACHE_DIR}")
+    endif()
 
-# The code now really requires C++20
-target_compile_features(cifpp PUBLIC cxx_std_23)
 
-generate_export_header(cifpp EXPORT_FILE_NAME
-    ${CMAKE_CURRENT_SOURCE_DIR}/include/cif++/exports.hpp)
+endfunction()
 
-if(MSVC)
-    target_compile_definitions(cifpp PUBLIC NOMINMAX=1)
-endif()
+create_library(cifpp-module TRUE)
 
-set_target_properties(cifpp PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-target_include_directories(
-    cifpp
-    PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-    "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
-    PRIVATE "${EIGEN_INCLUDE_DIR}")
-
-target_link_libraries(cifpp
-    PUBLIC Threads::Threads $<$<TARGET_EXISTS:std::atomic>:std::atomic>
-    PRIVATE ZLIB::ZLIB)
-
-if(LibLZMA_FOUND)
-    target_link_libraries(cifpp PRIVATE LibLZMA::LibLZMA)
-    set(LIBLZMA_DEPENDENCY "find_dependency(LibLZMA REQUIRED)")
-endif()
-
-if(PCRE2_FOUND)
-    # target_link_libraries(cifpp PRIVATE PkgConfig::PCRE2)
-    # Don't use that line above, use the primitive ones below instead
-    target_include_directories(cifpp PRIVATE ${PCRE2_INCLUDE_DIRS})
-    target_link_libraries(cifpp PRIVATE ${PCRE2_LINK_LIBRARIES})
-else()
-    target_link_libraries(cifpp PRIVATE $<BUILD_INTERFACE:pcre2s>)
-endif()
-
-if(NOT STD_CHARCONV_COMPILING)
-    get_target_property(FF_INC_DIR FastFloat::fast_float INTERFACE_INCLUDE_DIRECTORIES)
-    target_include_directories(cifpp PRIVATE ${FF_INC_DIR})
-    target_compile_definitions(cifpp PRIVATE USE_FAST_FLOAT)
-endif()
-
-if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-    target_link_options(cifpp PRIVATE -undefined dynamic_lookup)
-endif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
 
 if(CIFPP_DOWNLOAD_CCD)
     # download the components.cif file from CCD
@@ -388,127 +468,76 @@ if(CIFPP_DOWNLOAD_CCD)
     endif()
 endif()
 
-# Installation directories
-if(BUILD_FOR_CCP4)
-    set(CIFPP_DATA_DIR
-        "$ENV{CCP4}/share/libcifpp"
-        CACHE PATH "Directory where dictionary and other static data is stored")
-else()
-    set(CIFPP_DATA_DIR
-        "${CMAKE_INSTALL_FULL_DATADIR}/libcifpp"
-        CACHE PATH "Directory where dictionary and other static data is stored")
-endif()
+# # Install rules
+# install(TARGETS cifpp
+#     EXPORT cifpp
+#     FILE_SET cifpp_classic DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-if(CIFPP_DATA_DIR)
-    target_compile_definitions(cifpp PUBLIC DATA_DIR="${CIFPP_DATA_DIR}")
-    set_target_properties(cifpp PROPERTIES CIFPP_DATA_DIR ${CIFPP_DATA_DIR})
-endif()
+# if(MSVC AND BUILD_SHARED_LIBS)
+#     install(
+#         FILES $<TARGET_PDB_FILE:cifpp>
+#         DESTINATION ${CMAKE_INSTALL_LIBDIR}
+#         OPTIONAL)
+# endif()
 
-# Where the CMake package files are installed
-set(CIFPP_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/cifpp")
+# # Clean up old config files (with old names)
+# file(GLOB OLD_CONFIG_FILES
+#     ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppConfig*.cmake
+#     ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppTargets*.cmake)
 
-# Install the data files in the configured data directory. Keep the default
-# relative to the install prefix so DESTDIR and --prefix keep working.
-if(NOT CIFPP_DATA_DIR OR CIFPP_DATA_DIR STREQUAL "${CMAKE_INSTALL_FULL_DATADIR}/libcifpp")
-    set(CIFPP_DATA_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/libcifpp")
-else()
-    set(CIFPP_DATA_INSTALL_DIR "${CIFPP_DATA_DIR}")
-endif()
+# if(OLD_CONFIG_FILES)
+#     message(
+#         STATUS "cifpp: Installation will remove old config files: ${OLD_CONFIG_FILES}")
+#     install(CODE "file(REMOVE ${OLD_CONFIG_FILES})")
+# endif()
 
-if(NOT PROJECT_IS_TOP_LEVEL)
-    set(CIFPP_SHARE_DIR ${CIFPP_DATA_DIR} PARENT_SCOPE)
-endif()
+# install(EXPORT cifpp
+#     NAMESPACE cifpp::
+#     FILE "cifpp-targets.cmake"
+#     DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
 
-if(UNIX AND NOT BUILD_FOR_CCP4)
-    if("${CMAKE_INSTALL_PREFIX}" STREQUAL "/usr/local")
-        set(CIFPP_CACHE_DIR
-            "/var/cache/libcifpp"
-            CACHE PATH "The directory where downloaded data files are stored")
-    else()
-        set(CIFPP_CACHE_DIR
-            "${CMAKE_INSTALL_FULL_LOCALSTATEDIR}/cache/libcifpp"
-            CACHE PATH "The directory where downloaded data files are stored")
-    endif()
+# install(
+#     FILES ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ddl.dic
+#     ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_pdbx.dic
+#     ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ma.dic
+#     DESTINATION ${CIFPP_DATA_INSTALL_DIR})
 
-    target_compile_definitions(cifpp PUBLIC CACHE_DIR="${CIFPP_CACHE_DIR}")
+# if(CIFPP_DATA_DIR AND CIFPP_DOWNLOAD_CCD)
+#     install(FILES ${COMPONENTS_CIF}
+#         DESTINATION ${CIFPP_DATA_INSTALL_DIR})
+# endif()
 
-    set(CIFPP_ETC_DIR
-        "${CMAKE_INSTALL_FULL_SYSCONFDIR}"
-        CACHE PATH "The directory where the update configuration file is stored")
-else()
-    unset(CIFPP_CACHE_DIR)
-endif()
+# set(CONFIG_TEMPLATE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/cmake/cifpp-config.cmake.in)
 
-# Install rules
-install(TARGETS cifpp
-    EXPORT cifpp
-    FILE_SET cifpp_headers DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+# configure_package_config_file(
+#     ${CONFIG_TEMPLATE_FILE} ${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake
+#     INSTALL_DESTINATION ${CIFPP_CMAKE_INSTALL_DIR}
+#     PATH_VARS CIFPP_DATA_DIR)
 
-if(MSVC AND BUILD_SHARED_LIBS)
-    install(
-        FILES $<TARGET_PDB_FILE:cifpp>
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        OPTIONAL)
-endif()
+# install(
+#     FILES "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake"
+#     "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
+#     DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
 
-# Clean up old config files (with old names)
-file(GLOB OLD_CONFIG_FILES
-    ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppConfig*.cmake
-    ${CMAKE_INSTALL_FULL_LIBDIR}/cmake/cifpp/cifppTargets*.cmake)
+# set_target_properties(
+#     cifpp
+#     PROPERTIES VERSION ${PROJECT_VERSION}
+#     SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
+#     INTERFACE_cifpp_MAJOR_VERSION ${PROJECT_VERSION_MAJOR})
 
-if(OLD_CONFIG_FILES)
-    message(
-        STATUS "cifpp: Installation will remove old config files: ${OLD_CONFIG_FILES}")
-    install(CODE "file(REMOVE ${OLD_CONFIG_FILES})")
-endif()
+# set_property(
+#     TARGET cifpp
+#     APPEND
+#     PROPERTY COMPATIBLE_INTERFACE_STRING cifpp_MAJOR_VERSION)
 
-install(EXPORT cifpp
-    NAMESPACE cifpp::
-    FILE "cifpp-targets.cmake"
-    DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
+# write_basic_package_version_file(
+#     "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
+#     VERSION ${PROJECT_VERSION}
+#     COMPATIBILITY AnyNewerVersion)
 
-install(
-    FILES ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ddl.dic
-    ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_pdbx.dic
-    ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ma.dic
-    DESTINATION ${CIFPP_DATA_INSTALL_DIR})
-
-if(CIFPP_DATA_DIR AND CIFPP_DOWNLOAD_CCD)
-    install(FILES ${COMPONENTS_CIF}
-        DESTINATION ${CIFPP_DATA_INSTALL_DIR})
-endif()
-
-set(CONFIG_TEMPLATE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/cmake/cifpp-config.cmake.in)
-
-configure_package_config_file(
-    ${CONFIG_TEMPLATE_FILE} ${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake
-    INSTALL_DESTINATION ${CIFPP_CMAKE_INSTALL_DIR}
-    PATH_VARS CIFPP_DATA_DIR)
-
-install(
-    FILES "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config.cmake"
-    "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
-    DESTINATION ${CIFPP_CMAKE_INSTALL_DIR})
-
-set_target_properties(
-    cifpp
-    PROPERTIES VERSION ${PROJECT_VERSION}
-    SOVERSION "${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}"
-    INTERFACE_cifpp_MAJOR_VERSION ${PROJECT_VERSION_MAJOR})
-
-set_property(
-    TARGET cifpp
-    APPEND
-    PROPERTY COMPATIBLE_INTERFACE_STRING cifpp_MAJOR_VERSION)
-
-write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/cifpp/cifpp-config-version.cmake"
-    VERSION ${PROJECT_VERSION}
-    COMPATIBILITY AnyNewerVersion)
-
-if(BUILD_TESTING AND PROJECT_IS_TOP_LEVEL)
-    add_subdirectory(test)
-endif()
+# if(BUILD_TESTING AND PROJECT_IS_TOP_LEVEL)
+#     add_subdirectory(test)
+# endif()
 
 # Optionally install the update scripts for CCD and dictionary files
 if(CIFPP_INSTALL_UPDATE_SCRIPT)
@@ -544,13 +573,13 @@ if(CIFPP_INSTALL_UPDATE_SCRIPT)
         install(DIRECTORY DESTINATION ${CMAKE_INSTALL_SYSCONFDIR}/libcifpp/cache-update.d)
     endif()
 
-    target_compile_definitions(cifpp PUBLIC CACHE_DIR="${CIFPP_CACHE_DIR}")
+    # target_compile_definitions(cifpp PUBLIC CACHE_DIR="${CIFPP_CACHE_DIR}")
 endif()
 
-if(BUILD_DOCUMENTATION)
-    add_subdirectory(docs)
-endif()
+# if(BUILD_DOCUMENTATION)
+#     add_subdirectory(docs)
+# endif()
 
-if(BUILD_EXAMPLES)
-    add_subdirectory(examples)
-endif()
+# if(BUILD_EXAMPLES)
+#     add_subdirectory(examples)
+# endif()
