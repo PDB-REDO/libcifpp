@@ -1,28 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
-
 # Copyright (c) 2021 NKI/AVL, Netherlands Cancer Institute
 
-# Redistribution and use in source and binary forms, with or without
-# modification, are permitted provided that the following conditions are met:
-
-# 1. Redistributions of source code must retain the above copyright notice, this
-# list of conditions and the following disclaimer
-# 2. Redistributions in binary form must reproduce the above copyright notice,
-# this list of conditions and the following disclaimer in the documentation
-# and/or other materials provided with the distribution.
-
-# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-# AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-# IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
-# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
-# FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
-# DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
-# SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
-# CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
-# OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-# OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-cmake_minimum_required(VERSION 3.23)
+cmake_minimum_required(VERSION 3.28)
 
 cmake_policy(SET CMP0135 NEW)
 
@@ -54,12 +33,6 @@ if(CMAKE_GENERATOR STREQUAL "Ninja Multi-Config")
     set(CMAKE_DEFAULT_CONFIGS "Debug;Release")
 endif()
 
-if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU" OR "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-    set(CMAKE_CXX_FLAGS
-        "${CMAKE_CXX_FLAGS} -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers")
-elseif(MSVC)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /W4")
-endif()
 
 # Build documentation?
 set(BUILD_DOCUMENTATION OFF CACHE BOOL "Build the documentation")
@@ -86,6 +59,31 @@ if(PROJECT_IS_TOP_LEVEL AND NOT BUILD_FOR_CCP4)
 else()
     unset(CIFPP_DOWNLOAD_CCD)
     unset(CIFPP_INSTALL_UPDATE_SCRIPT)
+endif()
+
+# Optionally build libcifpp as a C++ 20 module library
+option(CIFPP_BUILD_CXX_MODULE "Build the library as a C++ 20 module library" ON)
+
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
+    if(CIFPP_BUILD_CXX_MODULE AND NOT CMAKE_CXX_SCANDEP_SOURCE)
+        message(WARNING "Building c++20 modules on macOS currently only works with llvm compilers installed by homebrew")
+        set(CIFPP_BUILD_CXX_MODULE OFF)
+    endif()
+elseif("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+    if(CIFPP_BUILD_CXX_MODULE AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 19)
+        message(WARNING "Sorry, your compiler is too old, not building the module library")
+        set(CIFPP_BUILD_CXX_MODULE OFF)
+    endif()
+    add_compile_options(-Wall -Wextra)
+elseif("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
+    if(CIFPP_BUILD_CXX_MODULE AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
+        message(WARNING "Sorry, your compiler is too old, not building the module library")
+        set(CIFPP_BUILD_CXX_MODULE OFF)
+    endif()
+    add_compile_options(-Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
+elseif(MSVC)
+    add_compile_options(/W4)
+    add_definitions(-DNOMINMAX)
 endif()
 
 # When CCP4 is sourced in the environment, we can recreate the symmetry
@@ -139,34 +137,6 @@ endif()
 
 # Libraries
 
-if(MSVC)
-    # Avoid linking the shared library of zlib. Search ZLIB_ROOT first if it is
-    # set.
-    if(ZLIB_ROOT)
-        set(_ZLIB_SEARCH_ROOT PATHS ${ZLIB_ROOT} NO_DEFAULT_PATH)
-        list(APPEND _ZLIB_SEARCHES _ZLIB_SEARCH_ROOT)
-    endif()
-
-    # Normal search.
-    set(_ZLIB_x86 "(x86)")
-    set(_ZLIB_SEARCH_NORMAL
-        PATHS "[HKEY_LOCAL_MACHINE\\SOFTWARE\\GnuWin32\\Zlib;InstallPath]"
-        "$ENV{ProgramFiles}/zlib" "$ENV{ProgramFiles${_ZLIB_x86}}/zlib")
-    unset(_ZLIB_x86)
-    list(APPEND _ZLIB_SEARCHES _ZLIB_SEARCH_NORMAL)
-
-    if(BUILD_FOR_CCP4)
-        list(PREPEND _ZLIB_SEARCHES "$ENV{CCP4}/lib")
-    endif()
-
-    foreach(search ${_ZLIB_SEARCHES})
-        find_library(
-            ZLIB_LIBRARY
-            NAMES zlibstatic NAMES_PER_DIR ${${search}}
-            PATH_SUFFIXES lib)
-    endforeach()
-endif()
-
 # Using fast_float for float parsing, but only if needed
 try_compile(STD_CHARCONV_COMPILING
     SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/test-charconv.cpp
@@ -213,6 +183,25 @@ find_package(LibLZMA)
 if(NOT LibLZMA_FOUND)
     message(WARNING "Could not locate liblzma, building without")
 endif()
+
+find_package(SQLite3 REQUIRED)
+# find_package(SQLite3 QUIET)
+# if(SQLite3_FOUND)
+#     if(TARGET SQLite3::SQLite3)
+#         target_link_libraries(cifpp PUBLIC SQLite3::SQLite3)
+#     elseif(TARGET SQLite::SQLite3)
+#         target_link_libraries(cifpp PUBLIC SQLite::SQLite3)
+#     endif()
+#     set(SQLITE3_DEPENDENCY "find_dependency(SQLite3 REQUIRED)")
+# else()
+#     FetchContent_Populate(SQLite3
+#         URL https://sqlite.org/2025/sqlite-amalgamation-3510100.zip
+#         URL_HASH SHA3_256=856b52ffe7383d779bb86a0ed1ddc19c41b0e5751fa14ce6312f27534e629b64
+#         EXCLUDE_FROM_ALL)
+
+#     list(APPEND cifpp_sources $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>/sqlite3.c)
+#     target_include_directories(cifpp PRIVATE $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>)
+# endif()
 
 include(FindPkgConfig)
 
@@ -274,31 +263,20 @@ endif()
 # Create a revision file, containing the current git version info
 write_version_header("${CMAKE_CURRENT_SOURCE_DIR}/src/" LIB_NAME "LibCIFPP")
 
-add_library(cifpp)
+# Sources
+file(GLOB_RECURSE cifpp_headers CONFIGURE_DEPENDS include/*.hpp)
+file(GLOB_RECURSE cifpp_modules CONFIGURE_DEPENDS include/*.cppm)
+file(GLOB_RECURSE cifpp_cpp CONFIGURE_DEPENDS src/*.cpp)
+file(GLOB_RECURSE cifpp_cxx CONFIGURE_DEPENDS src/*.cxx)
+
+add_library(cifpp ${cifpp_cpp})
 add_library(cifpp::cifpp ALIAS cifpp)
 
-# Sources
-file(GLOB_RECURSE project_sources CONFIGURE_DEPENDS src/*.cpp)
-file(GLOB_RECURSE project_headers CONFIGURE_DEPENDS include/*.hpp)
-list(APPEND project_headers include/cif++/exports.hpp)
-
-find_package(SQLite3 QUIET)
-if(SQLite3_FOUND)
-    if(TARGET SQLite3::SQLite3)
-        target_link_libraries(cifpp PUBLIC SQLite3::SQLite3)
-    elseif(TARGET SQLite::SQLite3)
-        target_link_libraries(cifpp PUBLIC SQLite::SQLite3)
-    endif()
-    set(SQLITE3_DEPENDENCY "find_dependency(SQLite3 REQUIRED)")
-else()
-    FetchContent_Populate(SQLite3
-        URL https://sqlite.org/2025/sqlite-amalgamation-3510100.zip
-        URL_HASH SHA3_256=856b52ffe7383d779bb86a0ed1ddc19c41b0e5751fa14ce6312f27534e629b64
-        EXCLUDE_FROM_ALL)
-
-    list(APPEND project_sources $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>/sqlite3.c)
-    target_include_directories(cifpp PRIVATE $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>)
+target_compile_features(cifpp PUBLIC cxx_std_23)
+if (CMAKE_CXX_MODULE_STD)
+	target_compile_definitions(cifpp PUBLIC USE_MODULE_STD)
 endif()
+
 
 if(TARGET my-eigen3)
     add_dependencies(cifpp my-eigen3)
