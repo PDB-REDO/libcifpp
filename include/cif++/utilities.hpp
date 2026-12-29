@@ -26,56 +26,60 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
 
-#include <cstdint>
-#include <filesystem>
-#include <iostream>
-#include <memory>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
-#include <version>
+# include <cstdint>
+# include <filesystem>
+# include <iostream>
+# include <memory>
+# include <string>
+# include <string_view>
+# include <tuple>
+# include <type_traits>
+# include <version>
 
-#if __has_include(<spanstream>)
-# include <spanstream>
-#else
-# include <span>
-#endif
+# if __has_include(<spanstream>)
+#  include <spanstream>
+# else
+#  include <span>
+# endif
 
-#ifndef STDOUT_FILENO
+# ifndef STDOUT_FILENO
 /// @brief For systems that lack this value
-# define STDOUT_FILENO 1
-#endif
+#  define STDOUT_FILENO 1
+# endif
 
-#ifndef STDERR_FILENO
+# ifndef STDERR_FILENO
 /// @brief For systems that lack this value
-# define STDERR_FILENO 2
-#endif
+#  define STDERR_FILENO 2
+# endif
 
-#if _WIN32
-# include <io.h>
-# define isatty _isatty
-#else
-# include <unistd.h>
-#endif
+# if _WIN32
+#  include <io.h>
+#  define isatty _isatty
+# else
+#  include <unistd.h>
+# endif
 
-#if _MSC_VER
-# pragma warning(disable : 4996) // unsafe function or variable	(strcpy e.g.)
-# pragma warning(disable : 4068) // unknown pragma
-# pragma warning(disable : 4100) // unreferenced formal parameter
-# pragma warning(disable : 4101) // unreferenced local variable
-# pragma warning(disable : 4702) // unreachable code (too bad, this one. Happens in for loops)
+# if _MSC_VER
+#  pragma warning(disable : 4996) // unsafe function or variable	(strcpy e.g.)
+#  pragma warning(disable : 4068) // unknown pragma
+#  pragma warning(disable : 4100) // unreferenced formal parameter
+#  pragma warning(disable : 4101) // unreferenced local variable
+#  pragma warning(disable : 4702) // unreachable code (too bad, this one. Happens in for loops)
 
 // Truncation warnings: yes, perhaps, but I think they are okay
-# pragma warning(disable : 4244)
-# pragma warning(disable : 4267)
-# pragma warning(disable : 4305)
+#  pragma warning(disable : 4244)
+#  pragma warning(disable : 4267)
+#  pragma warning(disable : 4305)
 
-# define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING 1
-#endif
+#  define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING 1
+# endif
 #endif
 
 /// @file utilities.hpp

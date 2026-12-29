@@ -26,25 +26,29 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include "cif++/text.hpp"
+# include "cif++/text.hpp"
 
-#include <algorithm>
-#include <cassert>
-#include <compare>
-#include <cstdint>
-#include <cstring>
-#include <iostream>
-#include <limits>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <type_traits>
-#include <utility>
-#include <version>
+# include <algorithm>
+# include <cassert>
+# include <compare>
+# include <cstdint>
+# include <cstring>
+# include <iostream>
+# include <limits>
+# include <optional>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <system_error>
+# include <type_traits>
+# include <utility>
+# include <version>
 #endif
 
 /// @file item.hpp
@@ -306,7 +310,7 @@ CIFPP_EXPORT class item_value
 			case INT:
 			case FLOAT:
 				return false;
-			
+
 			default:
 				assert(false);
 				std::unreachable();
@@ -701,7 +705,7 @@ CIFPP_EXPORT struct item_handle
 	/// @param value The value
 	/// @return reference to this item_handle
 	///
-	item_handle &operator=(const item_value& value)
+	item_handle &operator=(const item_value &value)
 	{
 		set(value, true);
 		return *this;
@@ -938,7 +942,7 @@ namespace std
 
 template <>
 struct tuple_size<::cif::item>
-	: public std::integral_constant<std::size_t, 2>
+    : public std::integral_constant<std::size_t, 2>
 {
 };
 

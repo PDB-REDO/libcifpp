@@ -26,10 +26,15 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include "cif++/validate.hpp"
-#include <iosfwd>
+# include "cif++/validate.hpp"
+
+# include <iosfwd>
 #endif
 
 /// @file dictionary_parser.hpp

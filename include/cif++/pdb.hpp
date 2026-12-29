@@ -26,12 +26,16 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include "cif++/file.hpp"
-#include "cif++/validate.hpp"
+# include "cif++/file.hpp"
+# include "cif++/validate.hpp"
 
-#include <system_error>
+# include <system_error>
 #endif
 
 /// @file pdb.hpp
@@ -142,16 +146,16 @@ CIFPP_EXPORT void fixup_pdbx(file &pdbx_file, const validator &v);
 /// @result Returns true if the resulting file is valid
 ///
 
-	CIFPP_EXPORT bool reconstruct_pdbx(file &pdbx_file);
+CIFPP_EXPORT bool reconstruct_pdbx(file &pdbx_file);
 
-	/// @brief Reconstruct all missing categories for an assumed PDBx file.
- ///
- /// Some people believe that simply dumping some atom records is enough.
- ///
- /// @param pdbx_file The cif::file that hopefully contains some valid data
- /// @param v The validator to use
- /// @result Returns true if the resulting file is valid
- ///
+/// @brief Reconstruct all missing categories for an assumed PDBx file.
+///
+/// Some people believe that simply dumping some atom records is enough.
+///
+/// @param pdbx_file The cif::file that hopefully contains some valid data
+/// @param v The validator to use
+/// @result Returns true if the resulting file is valid
+///
 
 CIFPP_EXPORT bool reconstruct_pdbx(file &pdbx_file, const validator &v);
 

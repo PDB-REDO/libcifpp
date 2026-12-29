@@ -26,6 +26,8 @@
 
 #pragma once
 
+#include "cif++/module_guard.hpp"
+
 /// @file cql.hpp
 ///
 /// This file contains code to access stored data as if it were
@@ -34,21 +36,21 @@
 ///
 
 #ifndef CIFPP_CXX_MODULE
+# include "cif++/category.hpp"
 # include "cif++/export.hpp"
-#include "cif++/category.hpp"
-#include "cif++/item.hpp"
-#include "cif++/iterator.hpp"
-#include "cif++/row.hpp"
+# include "cif++/item.hpp"
+# include "cif++/iterator.hpp"
+# include "cif++/row.hpp"
 
-#include <cstddef>
-#include <cstdint>
-#include <iterator>
-#include <memory>
-#include <ostream>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <utility>
+# include <cstddef>
+# include <cstdint>
+# include <iterator>
+# include <memory>
+# include <ostream>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <utility>
 #endif
 
 // --------------------------------------------------------------------
@@ -190,7 +192,7 @@ CIFPP_EXPORT class row_ref final
 	  private:
 		friend class row_ref;
 
-		const_field_iterator(const_row_handle row, uint16_t column, const std::shared_ptr<result_impl>& result_impl)
+		const_field_iterator(const_row_handle row, uint16_t column, const std::shared_ptr<result_impl> &result_impl)
 			: m_row(std::move(row))
 			, m_col(column)
 			, m_current(m_row, m_col, result_impl)
@@ -276,7 +278,7 @@ CIFPP_EXPORT class result
 
 		// const_row_iterator() = default;
 
-		iterator(const std::shared_ptr<result_impl>& result_impl, category::const_iterator cat_iter)
+		iterator(const std::shared_ptr<result_impl> &result_impl, category::const_iterator cat_iter)
 			: m_iter(std::move(cat_iter))
 			, m_current(*m_iter, result_impl)
 			, m_result_impl(result_impl)

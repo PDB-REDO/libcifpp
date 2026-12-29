@@ -26,19 +26,23 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
+# include "cif++/atom_type.hpp"
+# include "cif++/datablock.hpp"
 # include "cif++/export.hpp"
-#include "cif++/atom_type.hpp"
-#include "cif++/datablock.hpp"
-#include "cif++/point.hpp"
-#include "cif++/row.hpp"
+# include "cif++/point.hpp"
+# include "cif++/row.hpp"
 
-#include <memory>
+# include <memory>
 
-#if __cpp_lib_format
-# include <format>
-# include <utility>
-#endif
+# if __cpp_lib_format
+#  include <format>
+#  include <utility>
+# endif
 #endif
 
 /// @file model.hpp

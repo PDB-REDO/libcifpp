@@ -26,33 +26,38 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include <array>
-#include <cmath>
-#include <complex>
-#include <cstdint>
-#include <cstdlib>
-#include <format>
-#include <functional>
-#include <limits>
-#include <numbers>
-#include <optional>
-#include <ostream>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <valarray>
-#include <vector>
 
-#if __has_include(<clipper/core/coords.h>)
-# define HAVE_LIBCLIPPER 1
-# pragma GCC diagnostic push
-# pragma GCC diagnostic ignored "-Wignored-qualifiers"
-# include <clipper/core/clipper_types.h>
-# include <clipper/core/coords.h>
-# pragma GCC diagnostic pop
-#endif
+# include <array>
+# include <cmath>
+# include <complex>
+# include <cstdint>
+# include <cstdlib>
+# include <format>
+# include <functional>
+# include <limits>
+# include <numbers>
+# include <optional>
+# include <ostream>
+# include <tuple>
+# include <type_traits>
+# include <utility>
+# include <valarray>
+# include <vector>
+
+# if __has_include(<clipper/core/coords.h>)
+#  define HAVE_LIBCLIPPER 1
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wignored-qualifiers"
+#  include <clipper/core/clipper_types.h>
+#  include <clipper/core/coords.h>
+#  pragma GCC diagnostic pop
+# endif
 #endif
 
 /// @file point.hpp

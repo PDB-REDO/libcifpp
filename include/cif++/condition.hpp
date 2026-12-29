@@ -26,26 +26,30 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include "cif++/item.hpp"
-#include "cif++/row.hpp"
-#include "cif++/text.hpp"
+# include "cif++/item.hpp"
+# include "cif++/row.hpp"
+# include "cif++/text.hpp"
 
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <format>
-#include <functional>
-#include <iostream>
-#include <optional>
-#include <regex>
-#include <string>
-#include <string_view>
-#include <type_traits>
-#include <typeinfo>
-#include <utility>
-#include <vector>
+# include <cassert>
+# include <cstddef>
+# include <cstdint>
+# include <format>
+# include <functional>
+# include <iostream>
+# include <optional>
+# include <regex>
+# include <string>
+# include <string_view>
+# include <type_traits>
+# include <typeinfo>
+# include <utility>
+# include <vector>
 #endif
 
 /// @file condition.hpp

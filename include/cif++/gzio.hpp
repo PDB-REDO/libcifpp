@@ -28,41 +28,46 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <cstdint>
-#include <filesystem>
-#include <fstream>
-#include <ios>
-#include <istream>
-#include <memory>
-#include <ostream>
-#include <streambuf>
-#include <string>
-#include <type_traits>
-#include <utility>
+
+# include <algorithm>
+# include <array>
+# include <cstddef>
+# include <cstdint>
+# include <filesystem>
+# include <fstream>
+# include <ios>
+# include <istream>
+# include <memory>
+# include <ostream>
+# include <streambuf>
+# include <string>
+# include <type_traits>
+# include <utility>
 
 // Allow standalone use of this header: unless the build system configured
 // HAVE_LibLZMA explicitly, detect liblzma by the presence of its header.
-#if !defined(HAVE_LibLZMA)
-# if defined(__has_include)
-#  if __has_include(<lzma.h>)
-#   define HAVE_LibLZMA 1
+# if !defined(HAVE_LibLZMA)
+#  if defined(__has_include)
+#   if __has_include(<lzma.h>)
+#	define HAVE_LibLZMA 1
+#   else
+#	define HAVE_LibLZMA 0
+#   endif
 #  else
 #   define HAVE_LibLZMA 0
 #  endif
-# else
-#  define HAVE_LibLZMA 0
 # endif
-#endif
 
-#include <zlib.h>
-#if HAVE_LibLZMA
-# include <lzma.h>
-#endif
+# include <zlib.h>
+# if HAVE_LibLZMA
+#  include <lzma.h>
+# endif
 #endif
 
 /// \file gxrio.hpp

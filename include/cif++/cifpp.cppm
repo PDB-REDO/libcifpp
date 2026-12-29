@@ -85,6 +85,8 @@ module;
 
 export module cifpp;
 
+#define CIFPP_BUILDING_MODULE
+
 #define CIFPP_EXPORT export
 #define CIFPP_INLINE
 

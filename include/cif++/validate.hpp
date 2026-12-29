@@ -26,25 +26,29 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
+# include "cif++/category.hpp"
 # include "cif++/export.hpp"
-#include "cif++/category.hpp"
-#include "cif++/item.hpp"
-#include "cif++/text.hpp"
+# include "cif++/item.hpp"
+# include "cif++/text.hpp"
 
-#include <cassert>
-#include <deque>
-#include <iosfwd>
-#include <memory>
-#include <mutex>
-#include <list>
-#include <optional>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <type_traits>
-#include <utility>
+# include <cassert>
+# include <deque>
+# include <iosfwd>
+# include <list>
+# include <memory>
+# include <mutex>
+# include <optional>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <system_error>
+# include <type_traits>
+# include <utility>
 #endif
 
 /// @file validate.hpp
@@ -291,10 +295,10 @@ CIFPP_EXPORT struct item_validator
 ///
 CIFPP_EXPORT struct category_validator
 {
-	std::string m_name;                            ///< The name of the category
-	std::vector<std::string> m_keys;               ///< The list of items that make up the key
-	cif::iset m_groups;                            ///< The category groups this category belongs to
-	cif::iset m_mandatory_items;                   ///< The mandatory items for this category
+	std::string m_name;                           ///< The name of the category
+	std::vector<std::string> m_keys;              ///< The list of items that make up the key
+	cif::iset m_groups;                           ///< The category groups this category belongs to
+	cif::iset m_mandatory_items;                  ///< The mandatory items for this category
 	std::deque<item_validator> m_item_validators; ///< The item validators for the items in this category
 
 	/// @brief return true if this category sorts before @a rhs
@@ -457,7 +461,7 @@ CIFPP_EXPORT class validator
 	/// @return true if the validator matches
 	[[nodiscard]] bool matches_audit_conform(const category &audit_conform) const;
 
-		/// @brief Append audit_conform information
+	/// @brief Append audit_conform information
 	/// @param name The name of the dictionary
 	/// @param version The version of the dictionary, if known
 	void append_audit_conform(const std::string &name, const std::optional<std::string> &version);
@@ -540,6 +544,6 @@ CIFPP_EXPORT class validator_factory
 
 template <>
 struct std::is_error_code_enum<cif::validation_error>
-	: public std::true_type
+    : public std::true_type
 {
 };

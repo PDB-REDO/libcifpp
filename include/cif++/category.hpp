@@ -26,34 +26,38 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
+# include "cif++/condition.hpp"
 # include "cif++/export.hpp"
-#include "cif++/condition.hpp"
-#include "cif++/item.hpp"
-#include "cif++/iterator.hpp"
-#include "cif++/row.hpp"
-#include "cif++/text.hpp"
+# include "cif++/item.hpp"
+# include "cif++/iterator.hpp"
+# include "cif++/row.hpp"
+# include "cif++/text.hpp"
 
-#include <algorithm>
-#include <cassert>
-#include <cstddef>
-#include <cstdint>
-#include <functional>
-#include <iosfwd>
-#include <iterator>
-#include <limits>
-#include <memory>
-#include <optional>
-#include <ranges>
-#include <set>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
-#include <unordered_map>
-#include <utility>
-#include <vector>
+# include <algorithm>
+# include <cassert>
+# include <cstddef>
+# include <cstdint>
+# include <functional>
+# include <iosfwd>
+# include <iterator>
+# include <limits>
+# include <memory>
+# include <optional>
+# include <ranges>
+# include <set>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <tuple>
+# include <type_traits>
+# include <unordered_map>
+# include <utility>
+# include <vector>
 #endif
 
 /// @file category.hpp
@@ -1322,7 +1326,7 @@ CIFPP_EXPORT class category
 		auto p = this->get_row();
 		row_allocator_type ra(get_allocator());
 		row_allocator_traits::construct(ra, p, m_next_row_id++);
-		
+
 		try
 		{
 			if (m_row_id_map)

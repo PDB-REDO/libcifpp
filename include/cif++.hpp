@@ -32,6 +32,8 @@
 
 #pragma once
 
+#include "cif++/module_guard.hpp"
+
 #warning "Using this file is deprecated, use #include <cif++/cif++.hpp> instead"
 
 // IWYU pragma: begin_exports

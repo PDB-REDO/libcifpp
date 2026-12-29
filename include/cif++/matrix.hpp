@@ -26,14 +26,19 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include <array>
-#include <cassert>
-#include <cmath>
-#include <ostream>
-#include <type_traits>
-#include <vector>
+
+# include <array>
+# include <cassert>
+# include <cmath>
+# include <ostream>
+# include <type_traits>
+# include <vector>
 #endif
 
 /// @file matrix.hpp
@@ -362,8 +367,8 @@ class symmetric_matrix : public matrix_expression<symmetric_matrix<F>>
 	[[nodiscard]] constexpr value_type operator()(std::size_t i, std::size_t j) const
 	{
 		return i < j
-		           ? m_data[(j * (j + 1)) / 2 + i]
-		           : m_data[(i * (i + 1)) / 2 + j];
+				   ? m_data[(j * (j + 1)) / 2 + i]
+				   : m_data[(i * (i + 1)) / 2 + j];
 	}
 
 	/// Return a reference to element [ @a i, @a j ]
@@ -418,8 +423,8 @@ class symmetric_matrix_fixed : public matrix_expression<symmetric_matrix_fixed<F
 	[[nodiscard]] constexpr value_type operator()(std::size_t i, std::size_t j) const
 	{
 		return i < j
-		           ? m_data[(j * (j + 1)) / 2 + i]
-		           : m_data[(i * (i + 1)) / 2 + j];
+				   ? m_data[(j * (j + 1)) / 2 + i]
+				   : m_data[(i * (i + 1)) / 2 + j];
 	}
 
 	/// Return a reference to element [ @a i, @a j ]

@@ -26,12 +26,16 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/export.hpp"
-#include <ostream>
-#include <streambuf>
-#endif
 
+# include <ostream>
+# include <streambuf>
+#endif
 
 /// @file format.hpp
 ///
@@ -47,7 +51,6 @@ namespace cif
 CIFPP_EXPORT class fill_out_streambuf : public std::streambuf
 {
   public:
-
 	/// @cond
 
 	using base_type = std::streambuf;
@@ -82,7 +85,7 @@ CIFPP_EXPORT class fill_out_streambuf : public std::streambuf
 	/// the last character to write is a newline to make the line as
 	/// wide as the requested width.
 	///
-	
+
 	int_type overflow(int_type ic = traits_type::eof()) override
 	{
 		char ch = traits_type::to_char_type(ic);
