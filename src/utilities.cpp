@@ -823,7 +823,7 @@ class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 		return m_end - m_current;
 	}
 
-	pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode which) override
+	pos_type seekoff(off_type off, std::ios_base::seekdir dir, std::ios_base::openmode /* which */) override
 	{
 		switch (dir)
 		{

@@ -436,7 +436,10 @@ function(create_library CIFPP_LIB MODULE)
         PROPERTY COMPATIBLE_INTERFACE_STRING cifpp_MAJOR_VERSION)
 endfunction()
 
-create_library(cifpp-module TRUE)
+create_library(cifpp FALSE)
+if(CIFPP_BUILD_CXX_MODULE)
+    create_library(cifpp-module TRUE)
+endif()
 
 install(
     FILES ${CMAKE_CURRENT_SOURCE_DIR}/rsrc/mmcif_ddl.dic

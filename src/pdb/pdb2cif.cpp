@@ -188,7 +188,7 @@ void PDBRecord::operator delete(void *p) // NOLINT(cert-dcl54-cpp)
 	free(p);
 }
 
-void PDBRecord::operator delete(void *p, std::size_t vLen) // NOLINT(cert-dcl54-cpp)
+void PDBRecord::operator delete(void *p, std::size_t /* vLen */) // NOLINT(cert-dcl54-cpp)
 {
 	free(p);
 }

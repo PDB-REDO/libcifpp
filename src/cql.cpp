@@ -454,7 +454,7 @@ int connection_impl::Eof(sqlite3_vtab_cursor *cur)
 ** once prior to any call to templatevtabColumn() or templatevtabRowid() or
 ** templatevtabEof().
 */
-int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int /* idxNum */, const char *idxStr, int argc, sqlite3_value **argv)
+int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int /* idxNum */, const char *idxStr, int /* argc */, sqlite3_value **/* argv */)
 {
 	auto pCur = reinterpret_cast<virtual_cursor *>(pVtabCursor);
 	auto pVTab = reinterpret_cast<virtual_table *>(pCur->base.pVtab);
