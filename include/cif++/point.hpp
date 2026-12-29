@@ -33,17 +33,25 @@
 #else
 # include "cif++/export.hpp"
 
+# include <algorithm>
 # include <array>
+# include <cassert>
 # include <cmath>
 # include <complex>
+# include <cstddef>
 # include <cstdint>
 # include <cstdlib>
 # include <format>
 # include <functional>
+# include <iterator>
 # include <limits>
 # include <numbers>
+# include <numeric>
 # include <optional>
 # include <ostream>
+# include <ranges>
+# include <span>
+# include <stack>
 # include <tuple>
 # include <type_traits>
 # include <utility>
@@ -915,5 +923,214 @@ CIFPP_EXPORT quaternion align_points(const std::vector<point> &a, const std::vec
 /// @brief The RMSd for the points in @a a and @a b
 /// @throws std::invalid_argument if @a a and @a b are empty or have different sizes
 CIFPP_EXPORT double RMSd(const std::vector<point> &a, const std::vector<point> &b);
+
+// --------------------------------------------------------------------
+
+/// @brief Constrains a projection callable for use with spatial_index.
+///
+/// A projection must be invocable with a `const T &` and produce a value
+/// assignable to `cif::point`.
+///
+/// @tparam Projection The callable type to test.
+/// @tparam T The indexed element type passed to the projection.
+CIFPP_EXPORT template <typename Projection, typename T>
+concept SpatialProjection = requires(Projection &proj, cif::point &pt, const T &t)
+{
+	pt = std::invoke(proj, t);
+};
+
+/// @brief A 3D k-d tree spatial index for radius queries.
+///
+/// Builds a balanced k-d tree over the elements of a vector, splitting on
+/// alternating x, y and z axes. Queries return pointers to all elements whose
+/// projected location lies within a given distance of a query point.
+///
+/// @tparam T The type of the indexed elements. Must be the element type of
+///         the vector supplied to the constructor.
+/// @tparam Projection A callable satisfying @ref SpatialProjection<T>
+///         that maps a `const T &` to a `cif::point`. It is invoked for every
+///         element during construction and for candidate elements during a
+///         query.
+///
+/// @warning This class is a non-owning view over the indexed data. The vector
+///          passed to the constructor must outlive the `spatial_index`, and it
+///          must not be modified or reallocated while the index is in use.
+///          Pointers returned by nearby() are borrowed from that vector and
+///          become invalid if it is destroyed or modified.
+CIFPP_EXPORT template <typename T, SpatialProjection<T> Projection>
+class spatial_index
+{
+  public:
+	/// @brief Deleted copy constructor; the index is not copyable.
+	spatial_index(const spatial_index &) = delete;
+
+	/// @brief Deleted copy assignment; the index is not copy-assignable.
+	spatial_index &operator=(const spatial_index &) = delete;
+
+	/// @brief Constructs a spatial index over @p data.
+	///
+	/// The tree is built in O(n log n) average time using median partitioning
+	/// with `std::ranges::nth_element`. An empty input produces an empty
+	/// index that is safe to query and destroy.
+	///
+	/// @param data The elements to index. The vector is stored by reference
+	///        and must outlive this index and remain unmodified while the
+	///        index is in use.
+	/// @param proj Callable mapping each element to its 3D `cif::point`.
+	///        It is stored and reused for distance checks during queries.
+	///
+	/// @pre @p proj satisfies @ref SpatialProjection<T> for `Projection`.
+	/// @throw May propagate any exception thrown by @p proj or by container
+	///        allocation during tree construction.
+	spatial_index(const std::vector<T> &data, Projection proj)
+		: m_data(data)
+		, m_proj(std::move(proj))
+	{
+		std::vector<size_t> index(m_data.size());
+		std::iota(index.begin(), index.end(), 0);
+
+		std::vector<cif::point> pts;
+		pts.reserve(m_data.size());
+		std::ranges::transform(data, std::back_inserter(pts), m_proj);
+
+		m_cache.reserve(2 * index.size() + 1);
+		m_cache.emplace_back(node{});
+		m_root = create_node(index, pts, 0);
+	}
+
+	/// @brief Finds all indexed elements within @p distance of @p pt.
+	///
+	/// Traverses the k-d tree, pruning subtrees whose splitting plane lies
+	/// entirely outside the query sphere's bounding box. Elements are included
+	/// when their Euclidean distance to @p pt is less than or equal to
+	/// @p distance.
+	///
+	/// @param pt The query point.
+	/// @param distance The maximum distance, in the same units as the
+	///        projected coordinates. Negative values match no elements.
+	/// @return Pointers to all matching elements. The result order is
+	///         unspecified (it follows the tree traversal order, not distance
+	///         order). Every indexed element is visited at most once; distinct
+	///         elements mapped to the same point are all returned when within
+	///         range. The element mapped to @p pt itself is included if
+	///         `distance >= 0`.
+	///
+	/// @note Returned pointers refer to elements of the vector passed to the
+	///       constructor and are valid only while that vector remains alive
+	///       and unmodified.
+	/// @note This member function does not modify the index.
+	std::vector<T const *> nearby(cif::point pt, float distance) const
+	{
+		std::vector<T const *> result;
+
+		if (m_root == 0)
+			return result;
+
+		std::stack<std::tuple<size_t, int>> s;
+
+		s.emplace(m_root, 0);
+
+		while (not s.empty())
+		{
+			auto [n_ix, lvl] = s.top();
+			s.pop();
+
+			auto &n = m_cache[n_ix];
+
+			if (n.m_left == 0 and n.m_right == 0)
+			{
+				assert(n.m_ix < m_data.size());
+				auto &a = m_data[n.m_ix];
+
+				if (cif::distance(pt, std::invoke(m_proj, a)) <= distance)
+					result.emplace_back(&a);
+			}
+			else
+			{
+				switch (lvl % 3)
+				{
+					case 0:
+						if (n.m_left and pt.get_x() <= n.m_v + distance)
+							s.emplace(n.m_left, lvl + 1);
+						if (n.m_right and pt.get_x() >= n.m_v - distance)
+							s.emplace(n.m_right, lvl + 1);
+						break;
+
+					case 1:
+						if (n.m_left and pt.get_y() <= n.m_v + distance)
+							s.emplace(n.m_left, lvl + 1);
+						if (n.m_right and pt.get_y() >= n.m_v - distance)
+							s.emplace(n.m_right, lvl + 1);
+						break;
+
+					case 2:
+						if (n.m_left and pt.get_z() <= n.m_v + distance)
+							s.emplace(n.m_left, lvl + 1);
+						if (n.m_right and pt.get_z() >= n.m_v - distance)
+							s.emplace(n.m_right, lvl + 1);
+						break;
+
+					default: std::unreachable();
+				}
+			}
+		}
+
+		return result;
+	}
+
+  private:
+	struct node
+	{
+		float m_v;
+		size_t m_ix;
+		size_t m_left = 0, m_right = 0;
+	};
+
+	size_t create_node(std::span<size_t> index, const std::vector<cif::point> &pts, int level)
+	{
+		if (index.empty())
+			return 0;
+
+		auto median = index.size() / 2;
+
+		std::ranges::nth_element(index, index.begin() + median, {}, [&pts, level](size_t ix)
+			{
+				switch (level % 3)
+				{
+					case 0: return pts[ix].get_x();
+					case 1: return pts[ix].get_y();
+					case 2: return pts[ix].get_z();
+					default: std::unreachable();
+				}
+			});
+
+		float v;
+		switch (level % 3)
+		{
+			case 0: v = pts[index[median]].get_x(); break;
+			case 1: v = pts[index[median]].get_y(); break;
+			case 2: v = pts[index[median]].get_z(); break;
+			default: std::unreachable();
+		}
+
+		auto result = m_cache.size();
+		m_cache.emplace_back(v);
+
+		if (index.size() == 1)
+			m_cache[result].m_ix = index[median];
+		else
+		{
+			m_cache[result].m_left = create_node(index.subspan(0, median), pts, level + 1);
+			m_cache[result].m_right = create_node(index.subspan(median), pts, level + 1);
+		}
+
+		return result;
+	}
+
+	const std::vector<T> &m_data;
+	Projection m_proj;
+	std::vector<node> m_cache;
+	size_t m_root = 0;
+};
 
 } // namespace cif

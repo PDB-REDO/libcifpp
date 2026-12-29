@@ -15,9 +15,12 @@ import cifpp;
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
 
+#include <algorithm>
 #include <limits>
 #include <numbers>
+#include <random>
 #include <stdexcept>
+#include <type_traits>
 #include <vector>
 
 #if defined(_MSC_VER)
@@ -660,6 +663,132 @@ TEST_CASE("geometry_input_validation")
 	// CHECK(c2.m_y == 0);
 	// CHECK(c2.m_z == 0);
 	// CHECK(r2 == 0);
+}
+
+TEST_CASE("spatial_index-empty")
+{
+	const std::vector<cif::point> empty;
+	auto identity = [](const cif::point &p) { return p; };
+
+	cif::spatial_index<cif::point, decltype(identity)> index(empty, identity);
+
+	CHECK(index.nearby({ 0, 0, 0 }, 10).empty());
+	CHECK(index.nearby({ 0, 0, 0 }, 0).empty());
+	CHECK(index.nearby({ 0, 0, 0 }, -1).empty());
+}
+
+TEST_CASE("spatial_index-basic")
+{
+	const std::vector<cif::point> points{
+		{ 0, 0, 0 },
+		{ 1, 0, 0 },
+		{ 0, 2, 0 },
+		{ 0, 0, 3 },
+		{ 10, 10, 10 },
+		{ 1, 0, 0 },
+	};
+
+	auto identity = [](const cif::point &p) { return p; };
+	cif::spatial_index<cif::point, decltype(identity)> index(points, identity);
+
+	static_assert(not std::is_copy_constructible_v<decltype(index)>);
+	static_assert(not std::is_copy_assignable_v<decltype(index)>);
+
+	auto ids = [&points](const std::vector<const cif::point *> &found)
+	{
+		std::vector<std::size_t> result;
+		for (auto *p : found)
+			result.push_back(static_cast<std::size_t>(p - points.data()));
+		std::sort(result.begin(), result.end());
+		return result;
+	};
+
+	// A query point at an indexed element includes that element at distance 0.
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 0)) == std::vector<std::size_t>{ 0 }));
+
+	// Duplicate locations are all returned.
+	CHECK((ids(index.nearby({ 1, 0, 0 }, 0)) == std::vector<std::size_t>{ 1, 5 }));
+
+	// Boundary distances are inclusive.
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 1)) == std::vector<std::size_t>{ 0, 1, 5 }));
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 2)) == std::vector<std::size_t>{ 0, 1, 2, 5 }));
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 3)) == std::vector<std::size_t>{ 0, 1, 2, 3, 5 }));
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 17.4f)) == std::vector<std::size_t>{ 0, 1, 2, 3, 4, 5 }));
+	CHECK((ids(index.nearby({ 0, 0, 0 }, 17.3f)) == std::vector<std::size_t>{ 0, 1, 2, 3, 5 }));
+
+	// Negative distances match no elements, even at an exact location.
+	CHECK(index.nearby({ 1, 0, 0 }, -1).empty());
+
+	// Returned pointers refer to the indexed vector's elements.
+	const auto found = index.nearby({ 10, 10, 10 }, 0);
+	REQUIRE(found.size() == 1);
+	CHECK(found.front() == &points[4]);
+}
+
+TEST_CASE("spatial_index-projection")
+{
+	struct atom
+	{
+		int id;
+		cif::point location;
+	};
+
+	const std::vector<atom> atoms{
+		{ 1, { 0, 0, 0 } },
+		{ 2, { 1, 1, 1 } },
+		{ 3, { 2, 2, 2 } },
+		{ 4, { 3, 3, 3 } },
+	};
+
+	auto project = [](const atom &a) { return a.location; };
+	cif::spatial_index<atom, decltype(project)> index(atoms, project);
+
+	const auto found = index.nearby({ 1, 1, 1 }, 1.8f);
+	REQUIRE(found.size() == 3);
+
+	std::vector<int> ids;
+	for (auto *a : found)
+		ids.push_back(a->id);
+	std::sort(ids.begin(), ids.end());
+
+	CHECK(ids == std::vector<int>{ 1, 2, 3 });
+}
+
+TEST_CASE("spatial_index-matches-brute_force")
+{
+	std::mt19937 rng(12345);
+	std::uniform_real_distribution<float> dist(-20.f, 20.f);
+
+	std::vector<cif::point> points;
+	for (int i = 0; i < 250; ++i)
+		points.emplace_back(dist(rng), dist(rng), dist(rng));
+
+	auto identity = [](const cif::point &p) { return p; };
+	cif::spatial_index<cif::point, decltype(identity)> index(points, identity);
+
+	auto ids = [](const std::vector<const cif::point *> &found, const std::vector<cif::point> &data)
+	{
+		std::vector<std::size_t> result;
+		for (auto *p : found)
+			result.push_back(static_cast<std::size_t>(p - data.data()));
+		std::sort(result.begin(), result.end());
+		return result;
+	};
+
+	for (int q = 0; q < 50; ++q)
+	{
+		const cif::point query{ dist(rng), dist(rng), dist(rng) };
+		const float radius = (q % 5 == 0) ? 0.f : std::abs(dist(rng));
+
+		std::vector<std::size_t> expected;
+		for (std::size_t i = 0; i < points.size(); ++i)
+		{
+			if (cif::distance(query, points[i]) <= radius)
+				expected.push_back(i);
+		}
+
+		CHECK(ids(index.nearby(query, radius), points) == expected);
+	}
 }
 
 TEST_CASE("cell-empty-datablock")

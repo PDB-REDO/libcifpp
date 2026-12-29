@@ -50,6 +50,7 @@ module;
 #include <regex>
 #include <set>
 #include <shared_mutex>
+#include <span>
 #include <sqlite3.h>
 #include <sstream>
 #include <stack>
