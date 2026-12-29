@@ -4,6 +4,7 @@
  * Copyright (c) 2024 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 #include "cif++/item.hpp"
 #include "cif++/validate.hpp"
@@ -27,6 +28,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+#endif
 
 // --------------------------------------------------------------------
 

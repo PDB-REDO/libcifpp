@@ -4189,13 +4189,6 @@ TEST_CASE("ctype-high-bit")
 	CHECK(cif::icontains("\xC3\xA9" "Zz", "zz"));
 }
 
-namespace cif::pdb
-{
-void createEntity(datablock &db);
-void createEntityIDs(datablock &db);
-void createEntityPoly(datablock &db);
-}
-
 TEST_CASE("dictionary-missing-category-id")
 {
 	std::istringstream dict(R"(
@@ -4231,6 +4224,7 @@ TEST_CASE("compound-empty-chem-comp")
 	CHECK(cif::compound_factory::instance().create("EMPTY") == nullptr);
 }
 
+#ifndef CIFPP_CXX_MODULE
 TEST_CASE("reconstruct-empty-entity-group")
 {
 	using namespace cif::literals;
@@ -4257,6 +4251,7 @@ TEST_CASE("reconstruct-empty-entity-group")
 		db["entity"].front()["id"].str());
 	CHECK(db["struct_asym"].find1<std::string>("id"_key == "B", "entity_id").empty());
 }
+#endif
 
 namespace
 {
@@ -4268,6 +4263,7 @@ namespace
 	};
 }
 
+#ifndef CIFPP_CXX_MODULE		
 TEST_CASE("reconstruct-unknown-polymer-compound")
 {
 	missing_report_guard guard;
@@ -4350,6 +4346,7 @@ TEST_CASE("reconstruct-identical-chains-share-entity")
 	CHECK(atom_site.find_first<std::string>("label_asym_id"_key == "A", "label_entity_id") ==
 		atom_site.find_first<std::string>("label_asym_id"_key == "B", "label_entity_id"));
 }
+#endif
 
 TEST_CASE("row-read-does-not-add-item")
 {

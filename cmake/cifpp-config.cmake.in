@@ -9,6 +9,6 @@ include(CMakeFindDependencyMacro)
 find_dependency(Threads)
 find_dependency(ZLIB)
 @LIBLZMA_DEPENDENCY@
-@SQLITE3_DEPENDENCY@
+find_dependency(SQLite3)
 
 check_required_components(cifpp)

@@ -269,6 +269,4 @@ CIFPP_EXPORT std::string get_SOURCE_line(const datablock &data, std::string::siz
 /// @param truncate_at The maximum length of the line returned
 ///
 
-CIFPP_EXPORT std::string get_AUTHOR_line(const datablock &data, std::string::size_type truncate_at = 127);
-
 } // namespace cif::pdb

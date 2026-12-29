@@ -4,43 +4,45 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
-#include "cif++/cif++.hpp"
-#include "cif++/item.hpp"
-#include "cif++/row.hpp"
-#include "pdb2cif_remark_3.hpp"
-#include "pdb_record.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/cif++.hpp"
+# include "cif++/item.hpp"
+# include "cif++/row.hpp"
+# include "pdb2cif_remark_3.hpp"
+# include "pdb_record.hpp"
 
-#include <algorithm>
-#include <cassert>
-#include <cctype>
-#include <charconv>
-#include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <cstdlib>
-#include <cstring>
-#include <exception>
-#include <filesystem>
-#include <format>
-#include <initializer_list>
-#include <iostream>
-#include <iterator>
-#include <limits>
-#include <list>
-#include <map>
-#include <new>
-#include <optional>
-#include <regex>
-#include <set>
-#include <sstream>
-#include <stack>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <tuple>
-#include <utility>
-#include <vector>
+# include <algorithm>
+# include <cassert>
+# include <cctype>
+# include <charconv>
+# include <cmath>
+# include <cstddef>
+# include <cstdint>
+# include <cstdlib>
+# include <cstring>
+# include <exception>
+# include <filesystem>
+# include <format>
+# include <initializer_list>
+# include <iostream>
+# include <iterator>
+# include <limits>
+# include <list>
+# include <map>
+# include <new>
+# include <optional>
+# include <regex>
+# include <set>
+# include <sstream>
+# include <stack>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <system_error>
+# include <tuple>
+# include <utility>
+# include <vector>
+#endif
 
 // NOLINTBEGIN(bugprone-empty-catch)
 
@@ -734,7 +736,7 @@ class PDBFileParser
 	}
 
 	// locate the PDBChain record for a chain ID, or create it with dummy data if missing
-	PDBChain &GetChainForID(char chainID, int numRes = 0)
+	PDBChain &GetChainForID(char chainID)
 	{
 		auto i = std::ranges::find_if(mChains, [chainID](PDBChain &ch) -> bool
 			{ return ch.mDbref.chainID == chainID; });
@@ -3496,17 +3498,17 @@ void PDBFileParser::ParsePrimaryStructure()
 
 	while (mRec->is("SEQRES"))             //	 1 -  6        Record name    "SEQRES"
 	{                                      //	 8 - 10        Integer        serNum       Serial number of the SEQRES record for  the
-		                                   //	                                           current  chain. Starts at 1 and increments
-		                                   //	                                           by one  each line. Reset to 1 for each chain.
+	                                       //	                                           current  chain. Starts at 1 and increments
+	                                       //	                                           by one  each line. Reset to 1 for each chain.
 		char chainID = vC(12);             //	12             Character      chainID      Chain identifier. This may be any single
 		                                   //	                                           legal  character, including a blank which is
 		                                   //	                                           is  used if there is only one chain.
-		int numRes = vI(14, 17);           //	14 - 17        Integer        numRes       Number of residues in the chain.
+		/* int numRes = vI(14, 17); */     //	14 - 17        Integer        numRes       Number of residues in the chain.
 		                                   //	                                           This  value is repeated on every record.
 		std::string monomers = vS(20, 70); //	20 - 22        Residue name   resName      Residue name.
 		                                   //	 ...
 
-		auto &chain = GetChainForID(chainID, numRes);
+		auto &chain = GetChainForID(chainID);
 
 		for (const auto &monID : cif::split<std::string>(monomers, " ", true))
 		{
@@ -3672,7 +3674,7 @@ void PDBFileParser::ConstructEntities()
 
 		if (r->is("TER   "))          //	 1 -  6 	   Record name	 "TER	"
 		{                             //	 7 - 11 	   Integer		 serial 		 Serial number.
-			                          //	18 - 20 	   Residue name  resName		 Residue name.
+		                              //	18 - 20 	   Residue name  resName		 Residue name.
 			char chainID = r->vC(22); //	22			   Character	 chainID		 Chain identifier.
 			                          //	23 - 26 	   Integer		 resSeq 		 Residue sequence number.
 			                          //	27			   AChar		 iCode			 Insertion code.
@@ -3707,7 +3709,7 @@ void PDBFileParser::ConstructEntities()
 				if (VERBOSE > 0)
 				{
 					std::cerr << "Detected residues that cannot be aligned to SEQRES\n"
-							  << "First residue is " << chain.mDbref.chainID << ':' << r.mSeqNum << r.mIcode << '\n';
+					          << "First residue is " << chain.mDbref.chainID << ':' << r.mSeqNum << r.mIcode << '\n';
 				}
 
 				chain.mTerIndex = lastResidueIndex + 1;
@@ -5437,7 +5439,7 @@ void PDBFileParser::ParseMiscellaneousFeatures()
 
 	while (mRec->is("SITE  "))
 	{                                    //	 1 -  6        Record name   "SITE  "
-		                                 //	 8 - 10        Integer       seqNum        Sequence number.
+	                                     //	 8 - 10        Integer       seqNum        Sequence number.
 		std::string siteID = vS(12, 14); //	12 - 14        LString(3)    siteID        Site name.
 		int numRes = vI(16, 17);         //	16 - 17        Integer       numRes        Number of residues that compose the site.
 
@@ -6242,8 +6244,8 @@ int PDBFileParser::PDBChain::AlignResToSeqRes()
 	auto printAlignment = [&tb, highX, highY, &rx, &ry, this]()
 	{
 		std::cerr << std::string(22, '-') << '\n'
-				  << "Alignment for chain " << mDbref.chainID << '\n'
-				  << '\n';
+		          << "Alignment for chain " << mDbref.chainID << '\n'
+		          << '\n';
 		std::vector<std::pair<std::string, std::string>> alignment;
 
 		int x = highX;

@@ -26,11 +26,13 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
 #include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
 #include <string>
+#endif
 
 /// @file pdb_record.hpp
 

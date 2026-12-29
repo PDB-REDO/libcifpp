@@ -4,6 +4,7 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "pdb2cif_remark_3.hpp"
 
 #include "cif++/cif++.hpp"
@@ -17,6 +18,7 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#endif
 
 // NOLINTBEGIN(bugprone-empty-catch)
 
@@ -977,6 +979,12 @@ class XPLOR_Remark3Parser : public Remark3Parser
 	{
 	}
 };
+
+// --------------------------------------------------------------------
+
+void Remark3Parser::fixup()
+{
+}
 
 // --------------------------------------------------------------------
 

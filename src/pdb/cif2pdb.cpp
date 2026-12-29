@@ -4,6 +4,7 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 
 #include <algorithm>
@@ -31,6 +32,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+#endif
 
 // NOLINTBEGIN(bugprone-empty-catch)
 

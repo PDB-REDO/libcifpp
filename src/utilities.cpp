@@ -852,7 +852,7 @@ class basic_streambuf : public std::basic_streambuf<CharT, Traits>
 		return m_current - m_begin;
 	}
 
-	pos_type seekpos(pos_type pos, std::ios_base::openmode which) override
+	pos_type seekpos(pos_type pos, std::ios_base::openmode /* which */) override
 	{
 		m_current = m_begin + pos;
 

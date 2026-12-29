@@ -74,7 +74,7 @@ elseif("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
         message(WARNING "Sorry, your compiler is too old, not building the module library")
         set(CIFPP_BUILD_CXX_MODULE OFF)
     endif()
-    add_compile_options(-Wall -Wextra)
+    add_compile_options(-Wall -Wextra -Wno-missing-field-initializers)
 elseif("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
     if(CIFPP_BUILD_CXX_MODULE AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 15)
         message(WARNING "Sorry, your compiler is too old, not building the module library")
@@ -185,23 +185,6 @@ if(NOT LibLZMA_FOUND)
 endif()
 
 find_package(SQLite3 REQUIRED)
-# find_package(SQLite3 QUIET)
-# if(SQLite3_FOUND)
-#     if(TARGET SQLite3::SQLite3)
-#         target_link_libraries(cifpp PUBLIC SQLite3::SQLite3)
-#     elseif(TARGET SQLite::SQLite3)
-#         target_link_libraries(cifpp PUBLIC SQLite::SQLite3)
-#     endif()
-#     set(SQLITE3_DEPENDENCY "find_dependency(SQLite3 REQUIRED)")
-# else()
-#     FetchContent_Populate(SQLite3
-#         URL https://sqlite.org/2025/sqlite-amalgamation-3510100.zip
-#         URL_HASH SHA3_256=856b52ffe7383d779bb86a0ed1ddc19c41b0e5751fa14ce6312f27534e629b64
-#         EXCLUDE_FROM_ALL)
-
-#     list(APPEND cifpp_sources $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>/sqlite3.c)
-#     target_include_directories(cifpp PRIVATE $<BUILD_INTERFACE:${sqlite3_SOURCE_DIR}>)
-# endif()
 
 include(FindPkgConfig)
 
@@ -262,7 +245,6 @@ endif()
 
 # Create a revision file, containing the current git version info
 write_version_header("${CMAKE_CURRENT_SOURCE_DIR}/src/" LIB_NAME "LibCIFPP")
-
 
 # Installation directories
 if(BUILD_FOR_CCP4)
@@ -378,7 +360,7 @@ function(create_library CIFPP_LIB MODULE)
 
     target_link_libraries(${CIFPP_LIB}
         PUBLIC Threads::Threads $<$<TARGET_EXISTS:std::atomic>:std::atomic>
-        PRIVATE ZLIB::ZLIB)
+        PRIVATE ZLIB::ZLIB SQLite3::SQLite3)
 
     if(LibLZMA_FOUND)
         target_link_libraries(${CIFPP_LIB} PRIVATE LibLZMA::LibLZMA)
@@ -403,8 +385,7 @@ function(create_library CIFPP_LIB MODULE)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
         target_link_options(${CIFPP_LIB} PRIVATE -undefined dynamic_lookup)
     endif(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang")
-
-
+    
     if(CIFPP_DATA_DIR)
         target_compile_definitions(${CIFPP_LIB} PUBLIC DATA_DIR="${CIFPP_DATA_DIR}")
         set_target_properties(${CIFPP_LIB} PROPERTIES CIFPP_DATA_DIR ${CIFPP_DATA_DIR})
@@ -413,7 +394,6 @@ function(create_library CIFPP_LIB MODULE)
     if(CIFPP_CACHE_DIR)
         target_compile_definitions(${CIFPP_LIB} PUBLIC CACHE_DIR="${CIFPP_CACHE_DIR}")
     endif()
-
 
     # Install rules
     if(MODULE)

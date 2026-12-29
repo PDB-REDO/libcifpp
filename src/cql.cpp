@@ -240,7 +240,7 @@ int connection_impl::Create(sqlite3 *db, void *pAux, int argc, const char *const
 
 // --------------------------------------------------------------------
 
-int connection_impl::Connect(sqlite3 *db, int argc, const char *const *argv, sqlite3_vtab **ppVtab, char **pzErr)
+int connection_impl::Connect(sqlite3 *db, int argc, const char *const *argv, sqlite3_vtab **ppVtab, char **/* pzErr */)
 {
 	if (argc < 3)
 		throw std::runtime_error("Insufficient arguments to module connect");
@@ -355,7 +355,7 @@ int connection_impl::Disconnect(sqlite3_vtab *pVtab)
 /*
 ** Constructor for a new templatevtab_cursor object.
 */
-int connection_impl::Open(sqlite3_vtab *pVtab, sqlite3_vtab_cursor **ppCursor)
+int connection_impl::Open(sqlite3_vtab */* pVtab */, sqlite3_vtab_cursor **ppCursor)
 {
 	auto cursor = std::make_unique<virtual_cursor>(sqlite3_vtab_cursor{});
 	*ppCursor = reinterpret_cast<sqlite3_vtab_cursor *>(cursor.release());
@@ -454,7 +454,7 @@ int connection_impl::Eof(sqlite3_vtab_cursor *cur)
 ** once prior to any call to templatevtabColumn() or templatevtabRowid() or
 ** templatevtabEof().
 */
-int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int idxNum, const char *idxStr, int argc, sqlite3_value **argv)
+int connection_impl::Filter(sqlite3_vtab_cursor *pVtabCursor, int /* idxNum */, const char *idxStr, int argc, sqlite3_value **argv)
 {
 	auto pCur = reinterpret_cast<virtual_cursor *>(pVtabCursor);
 	auto pVTab = reinterpret_cast<virtual_table *>(pCur->base.pVtab);

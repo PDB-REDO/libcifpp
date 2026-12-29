@@ -51,7 +51,6 @@ list(
     validate-pdbx
     cql
     matrix
-    cif2pdb
 )
 
 add_library(test-main OBJECT "${CMAKE_CURRENT_SOURCE_DIR}/test-main.cpp")
@@ -60,6 +59,7 @@ if(CIFPP_BUILD_CXX_MODULE)
     target_link_libraries(test-main cifpp::cifpp-module Catch2::Catch2)
 else()
     target_link_libraries(test-main cifpp::cifpp Catch2::Catch2)
+	list(APPEND CIFPP_tests cif2pdb)
 endif()
 
 foreach(CIFPP_TEST IN LISTS CIFPP_tests)
