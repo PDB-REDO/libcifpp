@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/condition.hpp"
 #include "cif++/item.hpp"
 #include "cif++/iterator.hpp"
@@ -52,6 +54,7 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file category.hpp
 /// Documentation for the cif::category class

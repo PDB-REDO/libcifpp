@@ -32,6 +32,8 @@
 #pragma once
 
 // IWYU pragma: begin_exports
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/atom_type.hpp"
 #include "cif++/category.hpp"
 #include "cif++/compound.hpp"
@@ -39,7 +41,6 @@
 #include "cif++/cql.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/dictionary_parser.hpp"
-#include "cif++/exports.hpp"
 #include "cif++/file.hpp"
 #include "cif++/format.hpp"
 #include "cif++/gzio.hpp"
@@ -55,4 +56,5 @@
 #include "cif++/text.hpp"
 #include "cif++/utilities.hpp"
 #include "cif++/validate.hpp"
+#endif
 // IWYU pragma: end_exports

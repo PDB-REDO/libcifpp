@@ -4,6 +4,7 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/validate.hpp"
 
 #include "cif++/cif++.hpp"
@@ -37,6 +38,7 @@
 
 #define PCRE2_CODE_UNIT_WIDTH 8
 #include <pcre2.h>
+#endif
 
 namespace cif
 {

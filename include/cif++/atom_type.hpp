@@ -31,14 +31,16 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
-#include <array>
-#include <cstdint>
-#include <limits>
-#include <stdexcept>
-#include <string>
-#include <utility>
+# include <array>
+# include <cstdint>
+# include <limits>
+# include <stdexcept>
+# include <string>
+# include <utility>
+#endif
 
 namespace cif
 {
@@ -242,7 +244,7 @@ struct atom_type_info
 
 /// @brief Array of atom_type_info struct for each of the defined elements in atom_type
 
-extern CIFPP_EXPORT const atom_type_info kKnownAtoms[];
+CIFPP_EXPORT extern const atom_type_info kKnownAtoms[];
 
 // --------------------------------------------------------------------
 // AtomTypeTraits

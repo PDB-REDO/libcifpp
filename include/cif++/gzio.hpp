@@ -28,6 +28,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include <algorithm>
 #include <array>
 #include <cstddef>
@@ -60,6 +62,7 @@
 #include <zlib.h>
 #if HAVE_LibLZMA
 # include <lzma.h>
+#endif
 #endif
 
 /// \file gxrio.hpp

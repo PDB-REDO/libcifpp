@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/item.hpp"
 #include "cif++/row.hpp"
 #include "cif++/text.hpp"
@@ -44,6 +46,7 @@
 #include <typeinfo>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file condition.hpp
 /// This file contains code to create conditions: object encapsulating a
@@ -1004,7 +1007,7 @@ template <Numeric T>
 condition operator>(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
-		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool icase)
+		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool /* icase */)
 		{ return r[item_name].compare(v) > 0; },
 		std::format(" > {}", v)));
 }
@@ -1016,7 +1019,7 @@ template <Numeric T>
 condition operator>=(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
-		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool icase)
+		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool /* icase */)
 		{ return r[item_name].compare(v) >= 0; },
 		std::format(" >= {}", v)));
 }
@@ -1028,7 +1031,7 @@ template <Numeric T>
 condition operator<(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
-		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool icase)
+		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool /* icase */)
 		{ return r[item_name].compare(v) < 0; },
 		std::format(" < {}", v)));
 }
@@ -1040,7 +1043,7 @@ template <Numeric T>
 condition operator<=(const key &key, const T &v)
 {
 	return condition(new detail::key_compare_condition_impl(
-		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool icase)
+		key.m_item_name, [item_name = key.m_item_name, v](const_row_handle r, bool /* icase */)
 		{ return r[item_name].compare(v) <= 0; },
 		std::format(" <= {}", v)));
 }

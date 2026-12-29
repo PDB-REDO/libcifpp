@@ -26,7 +26,8 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
 #include <cstdint>
 #include <filesystem>
@@ -75,6 +76,7 @@
 
 # define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING 1
 #endif
+#endif
 
 /// @file utilities.hpp
 ///
@@ -92,7 +94,7 @@ namespace cif
 /// output. A value < 0 will make the library silent, even in error
 /// conditions.
 ///
-extern CIFPP_EXPORT int VERBOSE;
+extern int VERBOSE;
 
 /// @brief Return the git 'build' number
 [[nodiscard]] std::string get_version_nr();

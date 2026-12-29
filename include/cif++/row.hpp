@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/item.hpp"
 
 #include <array>
@@ -38,6 +40,7 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file row.hpp
 ///

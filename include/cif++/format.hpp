@@ -26,8 +26,11 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include <ostream>
 #include <streambuf>
+#endif
 
 
 /// @file format.hpp

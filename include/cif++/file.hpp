@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/utilities.hpp"
 
@@ -36,6 +38,7 @@
 #include <list>
 #include <string_view>
 #include <tuple>
+#endif
 
 /// @file file.hpp
 ///

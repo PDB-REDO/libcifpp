@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/item.hpp"
@@ -41,6 +43,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#endif
 
 /// @file parser.hpp
 ///

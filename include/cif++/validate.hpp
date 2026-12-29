@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 #include "cif++/item.hpp"
 #include "cif++/text.hpp"
@@ -43,6 +45,7 @@
 #include <system_error>
 #include <type_traits>
 #include <utility>
+#endif
 
 /// @file validate.hpp
 ///

@@ -26,20 +26,22 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 
-#include <charconv>
-#include <cstddef>
-#include <cstdint>
-#include <iterator>
-#include <set>
-#include <sstream>
-#include <string>
-#include <string_view>
-#include <tuple>
-#include <type_traits>
-#include <utility>
-#include <vector>
+# include <charconv>
+# include <cstddef>
+# include <cstdint>
+# include <iterator>
+# include <set>
+# include <sstream>
+# include <string>
+# include <string_view>
+# include <tuple>
+# include <type_traits>
+# include <utility>
+# include <vector>
+#endif
 
 /// @file text.hpp
 ///
@@ -188,7 +190,7 @@ void replace_all(std::string &s, std::string_view what, std::string_view with = 
 #if defined(__cpp_lib_starts_ends_with)
 
 /// @brief return whether string @a s starts with @a with
-inline bool starts_with(const std::string& s, std::string_view with)
+inline bool starts_with(const std::string &s, std::string_view with)
 {
 	return s.starts_with(with);
 }
@@ -274,7 +276,7 @@ using iset = std::set<std::string, iless>;
 // This really makes a difference, having our own tolower routines
 
 /// @brief global list containing the lower case version of each ASCII character
-extern CIFPP_EXPORT const uint8_t kCharToLowerMap[256];
+extern const uint8_t kCharToLowerMap[256];
 
 /// @brief a very fast tolower implementation
 inline char tolower(int ch)
@@ -336,7 +338,7 @@ namespace detail
 
 	template <class Default, template <class...> class Op, class... Args>
 	struct detector<Default, std::void_t<Op<Args...>>, Op, Args...>
-		: std::true_type
+	    : std::true_type
 	{
 		using type = Op<Args...>;
 	};
@@ -371,7 +373,7 @@ struct std_charconv
 template <typename T, typename = void>
 struct ff_charconv
 {
-	static std::from_chars_result from_chars(const char *a, const char *b, T &v)
+	static std::from_chars_result from_chars(const char * /* a */, const char * /* b */, T & /* v */)
 	{
 		static_assert(not std::same_as<T, T>, "from_chars is not supported for this type");
 		std::unreachable();

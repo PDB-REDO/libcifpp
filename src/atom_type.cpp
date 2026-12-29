@@ -6,6 +6,7 @@
 
 // NOLINTBEGIN(modernize-use-std-numbers)
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 
 #include <cassert>
@@ -13,6 +14,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#endif
 
 namespace cif
 {

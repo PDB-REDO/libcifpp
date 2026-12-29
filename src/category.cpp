@@ -4,6 +4,7 @@
  * Copyright (c) 2022 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 #include "cif++/condition.hpp"
 #include "cif++/validate.hpp"
@@ -32,6 +33,7 @@
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#endif
 
 // TODO: Find out what the rules are exactly for linked items, the current implementation
 // is inconsistent. It all depends whether a link is satified if a item taking part in the
@@ -2232,7 +2234,7 @@ void category::write(std::ostream &os, output_format fmt, const std::vector<std:
 	}
 }
 
-void category::write_cif(std::ostream &os, const std::vector<uint16_t> &order, bool includeEmptyItems) const
+void category::write_cif(std::ostream &os, const std::vector<uint16_t> &order, bool /* includeEmptyItems */) const
 {
 	if (empty())
 		return;
@@ -2421,7 +2423,7 @@ void category::write_cif(std::ostream &os, const std::vector<uint16_t> &order, b
 	os << "# \n";
 }
 
-void category::write_delimited(std::ostream &os, const std::vector<uint16_t> &order, bool includeEmptyItems,
+void category::write_delimited(std::ostream &os, const std::vector<uint16_t> &order, bool /* includeEmptyItems */,
 	std::string_view delimiter, bool aligned, bool header) const
 {
 	if (empty())
@@ -2592,7 +2594,7 @@ void category::write_delimited(std::ostream &os, const std::vector<uint16_t> &or
 	}
 }
 
-void category::write_markdown(std::ostream &os, const std::vector<uint16_t> &order, bool includeEmptyItems) const
+void category::write_markdown(std::ostream &os, const std::vector<uint16_t> &order, bool /* includeEmptyItems */) const
 {
 	if (empty())
 		return;
@@ -2705,7 +2707,7 @@ void category::write_markdown(std::ostream &os, const std::vector<uint16_t> &ord
 	}
 }
 
-void category::write_table(std::ostream &os, const std::vector<uint16_t> &order, bool includeEmptyItems, bool ascii) const
+void category::write_table(std::ostream &os, const std::vector<uint16_t> &order, bool /* includeEmptyItems */, bool ascii) const
 {
 	static constexpr const std::string_view
 		kUnicodeBox[13] = {

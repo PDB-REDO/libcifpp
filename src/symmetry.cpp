@@ -4,7 +4,7 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
-#include "cif++/symmetry.hpp"
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 #include "symop_table_data.hpp"
 
@@ -19,6 +19,7 @@
 #include <string_view>
 #include <system_error>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #if defined(_MSC_VER)
@@ -30,6 +31,7 @@
 #pragma clang diagnostic ignored "-Wunused-but-set-variable"
 #include <Eigen/Eigen>
 #pragma clang diagnostic pop
+#endif
 
 namespace cif
 {

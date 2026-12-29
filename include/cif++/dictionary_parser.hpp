@@ -26,8 +26,11 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/validate.hpp"
 #include <iosfwd>
+#endif
 
 /// @file dictionary_parser.hpp
 ///

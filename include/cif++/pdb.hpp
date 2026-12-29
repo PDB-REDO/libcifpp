@@ -26,10 +26,13 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/file.hpp"
 #include "cif++/validate.hpp"
 
 #include <system_error>
+#endif
 
 /// @file pdb.hpp
 ///

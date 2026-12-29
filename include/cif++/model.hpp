@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/atom_type.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/point.hpp"
@@ -36,6 +38,7 @@
 #if __cpp_lib_format
 # include <format>
 # include <utility>
+#endif
 #endif
 
 /// @file model.hpp

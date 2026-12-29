@@ -3,7 +3,12 @@
 
 module;
 
+// NOLINTBEGIN
 #include <Eigen/Eigen>
+// NOLINTEND
+
+#define PCRE2_CODE_UNIT_WIDTH 8
+
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -61,6 +66,23 @@ module;
 #include <valarray>
 #include <vector>
 
+#if !defined(HAVE_LibLZMA)
+# if defined(__has_include)
+#  if __has_include(<lzma.h>)
+#   define HAVE_LibLZMA 1
+#  else
+#   define HAVE_LibLZMA 0
+#  endif
+# else
+#  define HAVE_LibLZMA 0
+# endif
+#endif
+
+#include <zlib.h>
+#if HAVE_LibLZMA
+# include <lzma.h>
+#endif
+
 export module cifpp;
 
 #define CIFPP_EXPORT export
@@ -74,27 +96,26 @@ export module cifpp;
 
 // clang-format off
 #include "cif++/atom_type.hpp"
+#include "cif++/text.hpp"
+#include "cif++/item.hpp"
+#include "cif++/row.hpp"
+#include "cif++/condition.hpp"
+#include "cif++/iterator.hpp"
 #include "cif++/category.hpp"
 #include "cif++/cif++.hpp"
+#include "cif++/point.hpp"
 #include "cif++/compound.hpp"
-#include "cif++/condition.hpp"
 #include "cif++/cql.hpp"
 #include "cif++/datablock.hpp"
 #include "cif++/dictionary_parser.hpp"
-#include "cif++/exports.hpp"
+#include "cif++/utilities.hpp"
 #include "cif++/file.hpp"
 #include "cif++/format.hpp"
-#include "cif++/gzio.hpp"
-#include "cif++/item.hpp"
-#include "cif++/iterator.hpp"
 #include "cif++/matrix.hpp"
 #include "cif++/model.hpp"
 #include "cif++/parser.hpp"
 #include "cif++/pdb.hpp"
-#include "cif++/point.hpp"
-#include "cif++/row.hpp"
 #include "cif++/symmetry.hpp"
-#include "cif++/text.hpp"
-#include "cif++/utilities.hpp"
 #include "cif++/validate.hpp"
+#include "cif++/gzio.hpp"
 // clang-format on

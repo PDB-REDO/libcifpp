@@ -26,19 +26,21 @@
 
 #pragma once
 
-#include "cif++/datablock.hpp"
-#include "cif++/exports.hpp"
-#include "cif++/point.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/datablock.hpp"
+# include "cif++/export.hpp"
+# include "cif++/point.hpp"
 
-#include <atomic>
-#include <cstdint>
-#include <filesystem>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <string>
-#include <string_view>
-#include <vector>
+# include <atomic>
+# include <cstdint>
+# include <filesystem>
+# include <map>
+# include <memory>
+# include <mutex>
+# include <string>
+# include <string_view>
+# include <vector>
+#endif
 
 /// @file compound.hpp
 /// This file contains the definition for the class compound, encapsulating
@@ -309,8 +311,8 @@ class compound_factory
 
 	~compound_factory() = default;
 
-	CIFPP_EXPORT static const std::map<std::string, char> kAAMap, ///< Globally accessible static list of the default amino acids
-		kBaseMap;                                                 ///< Globally accessible static list of the default bases
+	static const std::map<std::string, char> kAAMap, ///< Globally accessible static list of the default amino acids
+		kBaseMap;                                    ///< Globally accessible static list of the default bases
 
 	/// Print out a message for a missing compound
 	void report_missing_compound(std::string_view compound_id);

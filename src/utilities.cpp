@@ -4,6 +4,7 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/utilities.hpp"
 
 #include "revision.hpp"
@@ -17,6 +18,7 @@
 #include <cstdlib>
 #include <deque>
 #include <exception>
+#include <filesystem>
 #include <format>
 #include <fstream>
 #include <iomanip>
@@ -33,6 +35,7 @@
 #include <thread>
 #include <tuple>
 #include <utility>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -57,9 +60,11 @@ std::string get_version_nr()
 #if defined(_WIN32) or defined(__MINGW32__)
 }
 // clang-format off
+#ifndef CIFPP_CXX_MODULE
 # include <windows.h>
 # include <libloaderapi.h>
 # include <wincon.h>
+#endif
 // clang-format on
 
 namespace cif
@@ -105,9 +110,11 @@ void write_to_console(const std::string &s)
 
 #else
 
+#ifndef CIFPP_CXX_MODULE
 # include <climits>
 # include <sys/ioctl.h>
 # include <termios.h>
+#endif
 
 uint32_t get_terminal_width()
 {

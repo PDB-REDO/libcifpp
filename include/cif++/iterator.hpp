@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/condition.hpp"
 #include "cif++/row.hpp"
 
@@ -34,6 +36,7 @@
 #include <numeric>
 #include <stdexcept>
 #include <type_traits>
+#endif
 
 /// @file iterator.hpp
 ///

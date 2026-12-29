@@ -26,12 +26,15 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include <array>
 #include <cassert>
 #include <cmath>
 #include <ostream>
 #include <type_traits>
 #include <vector>
+#endif
 
 /// @file matrix.hpp
 ///

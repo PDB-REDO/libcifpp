@@ -33,6 +33,8 @@
 /// categories are exposed as virtual tables.
 ///
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 #include "cif++/item.hpp"
 #include "cif++/iterator.hpp"
@@ -47,6 +49,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#endif
 
 // --------------------------------------------------------------------
 

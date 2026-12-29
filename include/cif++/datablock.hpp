@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include "cif++/category.hpp"
 
 #include <iosfwd>
@@ -35,6 +37,7 @@
 #include <tuple>
 #include <utility>
 #include <vector>
+#endif
 
 /// @file datablock.hpp
 /// Each valid mmCIF file contains at least one @ref cif::datablock.

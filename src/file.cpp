@@ -4,6 +4,7 @@
  * Copyright (c) 2022 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/cif++.hpp"
 
 #include <cassert>
@@ -14,6 +15,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <tuple>
+#endif
 
 namespace cif
 {

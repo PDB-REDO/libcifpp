@@ -323,15 +323,17 @@ function(create_library CIFPP_LIB MODULE)
             target_compile_definitions(${CIFPP_LIB} PRIVATE CIFPP_SHARED_BUILD)
             set_target_properties(${CIFPP_LIB} PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
         endif()
+        target_compile_definitions(${CIFPP_LIB} PUBLIC CIFPP_CXX_MODULE)
+
+        if(CMAKE_CXX_MODULE_STD)
+            target_compile_definitions(${CIFPP_LIB} PUBLIC USE_MODULE_STD)
+        endif()
     else()
         add_library(${CIFPP_LIB} ${cifpp_cpp})
     endif()
-    add_library(${CIFPP_LIB}::${CIFPP_LIB} ALIAS ${CIFPP_LIB})
+    add_library(cifpp::${CIFPP_LIB} ALIAS ${CIFPP_LIB})
 
     target_compile_features(${CIFPP_LIB} PUBLIC cxx_std_23)
-    if(CMAKE_CXX_MODULE_STD)
-        target_compile_definitions(${CIFPP_LIB} PUBLIC USE_MODULE_STD)
-    endif()
 
     if(BUILD_SHARED_LIBS AND WIN32)
         target_compile_definitions(zeem PRIVATE ZEEM_SHARED_BUILD)
@@ -349,7 +351,7 @@ function(create_library CIFPP_LIB MODULE)
             PUBLIC
             FILE_SET cifpp_module TYPE CXX_MODULES
             BASE_DIRS include
-            FILES ${CIFPP_INCLUDES})
+            FILES ${cifpp_modules})
     else()
         target_sources(${CIFPP_LIB}
             PRIVATE

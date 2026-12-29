@@ -2,8 +2,6 @@
 // and $CLIBD/syminfo.lib using symop-map-generator,
 // part of the PDB-REDO suite of programs.
 
-#include "cif++/symmetry.hpp"
-
 namespace cif
 {
 

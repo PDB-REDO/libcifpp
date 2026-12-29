@@ -4,6 +4,7 @@
  * Copyright (c) 2020-2022 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/compound.hpp"
 #include "cif++/cif++.hpp"
 
@@ -25,6 +26,7 @@
 #include <string_view>
 #include <utility>
 #include <vector>
+#endif
 
 namespace fs = std::filesystem;
 

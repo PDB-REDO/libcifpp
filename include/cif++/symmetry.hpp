@@ -26,16 +26,18 @@
 
 #pragma once
 
-#include "cif++/exports.hpp"
-#include "cif++/matrix.hpp"
-#include "cif++/point.hpp"
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
+# include "cif++/matrix.hpp"
+# include "cif++/point.hpp"
 
-#include <array>
-#include <cstdint>
-#include <string>
+# include <array>
+# include <cstdint>
+# include <string>
 
-#if defined(__cpp_impl_three_way_comparison)
-# include <utility>
+# if defined(__cpp_impl_three_way_comparison)
+#  include <utility>
+# endif
 #endif
 
 /// @file symmetry.hpp
@@ -79,10 +81,10 @@ struct space_group
 };
 
 /// @brief Global list of spacegroups
-extern CIFPP_EXPORT const space_group kSpaceGroups[];
+extern const space_group kSpaceGroups[];
 
 /// @brief Global for the size of the list of spacegroups
-extern CIFPP_EXPORT const std::size_t kNrOfSpaceGroups;
+extern const std::size_t kNrOfSpaceGroups;
 
 // --------------------------------------------------------------------
 
@@ -200,10 +202,10 @@ struct symop_datablock
 static_assert(sizeof(symop_datablock) == sizeof(uint64_t), "Size of symop_data is wrong");
 
 /// @brief Global containing the list of known symmetry operations
-extern CIFPP_EXPORT const symop_datablock kSymopNrTable[];
+extern const symop_datablock kSymopNrTable[];
 
 /// @brief Size of the list of known symmetry operations
-extern CIFPP_EXPORT const std::size_t kSymopNrTableSize;
+extern const std::size_t kSymopNrTableSize;
 
 // --------------------------------------------------------------------
 // Some more symmetry related stuff here.

@@ -26,6 +26,8 @@
 
 #pragma once
 
+#ifndef CIFPP_CXX_MODULE
+# include "cif++/export.hpp"
 #include <array>
 #include <cmath>
 #include <complex>
@@ -50,6 +52,7 @@
 # include <clipper/core/clipper_types.h>
 # include <clipper/core/coords.h>
 # pragma GCC diagnostic pop
+#endif
 #endif
 
 /// @file point.hpp

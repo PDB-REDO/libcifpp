@@ -4,6 +4,7 @@
  * Copyright (c) 2022 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/item.hpp"
 
 #include "cif++/category.hpp"
@@ -24,6 +25,7 @@
 #include <system_error>
 #include <utility>
 #include <vector>
+#endif
 
 namespace cif
 {

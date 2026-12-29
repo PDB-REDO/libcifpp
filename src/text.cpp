@@ -4,15 +4,19 @@
  * Copyright (c) 2020 NKI/AVL, Netherlands Cancer Institute
  */
 
+#ifndef CIFPP_CXX_MODULE
 #include "cif++/text.hpp"
 
 #include <algorithm>
 #include <cassert>
 #include <cctype>
+#include <cstdint>
 #include <stdexcept>
+#include <vector>
 
 #if defined(USE_FAST_FLOAT)
 # include "fast_float/fast_float.h"
+#endif
 #endif
 
 namespace cif
