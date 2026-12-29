@@ -70,6 +70,7 @@ jobs:
         -DCMAKE_BUILD_TYPE=Release
         -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/cifpp-prefix"
         -S ${{ github.workspace }}
+        -G Ninja
         
     - name: Build
       run: cmake --build ${{ steps.strings.outputs.build-output-dir }} --config Release
