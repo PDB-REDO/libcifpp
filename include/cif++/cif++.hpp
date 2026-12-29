@@ -31,10 +31,12 @@
 
 #pragma once
 
-#include "cif++/module_guard.hpp"
-
 // IWYU pragma: begin_exports
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/atom_type.hpp"
 # include "cif++/category.hpp"
 # include "cif++/compound.hpp"

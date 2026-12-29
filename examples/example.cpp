@@ -4,9 +4,15 @@
  * Copyright (c) 2026 NKI/AVL, Netherlands Cancer Institute
  */
 
-#include <cif++/cif++.hpp>
 #include <filesystem>
 #include <iostream>
+
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
+# include <cif++/cif++.hpp>
+#endif
+
 
 int main(int argc, char *argv[])
 {

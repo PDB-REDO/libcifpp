@@ -26,14 +26,14 @@
 
 #pragma once
 
-#ifndef CIFPP_CXX_MODULE
-#include "cif++/datablock.hpp"
-#include "pdb_record.hpp"
+#if not defined(CIFPP_CXX_MODULE)
+# include "cif++/datablock.hpp"
+# include "pdb_record.hpp"
 
-#include <cstdint>
-#include <initializer_list>
-#include <regex>
-#include <string>
+# include <cstdint>
+# include <initializer_list>
+# include <regex>
+# include <string>
 #endif
 
 // --------------------------------------------------------------------

@@ -60,7 +60,11 @@ Every implementation file in `src/` (including `src/pdb/`) has a matching
 3. Guard the include section of `NAME.cpp` with:
 
 ```cpp
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 // all includes
 #endif
 ```

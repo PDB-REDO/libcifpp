@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "cif++/module_guard.hpp"
-
 #ifndef CIFPP_EXPORT
 # define CIFPP_EXPORT
 #endif

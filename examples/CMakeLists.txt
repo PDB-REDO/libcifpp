@@ -22,7 +22,7 @@
 # (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.28)
 project(cifpp_example LANGUAGES CXX)
 
 if(PROJECT_IS_TOP_LEVEL AND NOT (TARGET cifpp OR cifpp_FOUND))
@@ -30,10 +30,18 @@ if(PROJECT_IS_TOP_LEVEL AND NOT (TARGET cifpp OR cifpp_FOUND))
 endif()
 
 add_executable(example example.cpp)
-target_link_libraries(example cifpp::cifpp)
+if(CIFPP_BUILD_CXX_MODULE)
+    target_link_libraries(example cifpp::cifpp-module)
+else()
+    target_link_libraries(example cifpp::cifpp)
+endif()
 
 add_executable(example-cql example-cql.cpp)
-target_link_libraries(example-cql cifpp::cifpp)
+if(CIFPP_BUILD_CXX_MODULE)
+    target_link_libraries(example-cql cifpp::cifpp-module)
+else()
+    target_link_libraries(example-cql cifpp::cifpp)
+endif()
 
 # Used in the smoke test in CI:
 

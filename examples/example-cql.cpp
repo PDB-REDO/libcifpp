@@ -4,9 +4,14 @@
  * Copyright (c) 2026 NKI/AVL, Netherlands Cancer Institute
  */
 
-#include <cif++/cif++.hpp>
 #include <filesystem>
 #include <iostream>
+
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
+#include <cif++/cif++.hpp>
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -34,7 +39,7 @@ int main(int argc, char *argv[])
 		auto M = tx.exec("SELECT COUNT(*) FROM atom_site WHERE label_atom_id = 'OXT'").one_field().get<std::size_t>();
 
 		std::cout << "File contains " << N << " atoms of which " << M << (M == 1 ? " is" : " are") << " OXT\n"
-				  << "residues with an OXT are:\n";
+		          << "residues with an OXT are:\n";
 
 		for (const auto &[asym, comp, seqnr] : tx.stream<std::string, std::string, int>(
 				 "SELECT label_asym_id, label_comp_id, label_seq_id FROM atom_site WHERE label_atom_id = 'OXT'"))

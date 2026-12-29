@@ -26,8 +26,6 @@
 
 #pragma once
 
-#include "cif++/module_guard.hpp"
-
 /// @file cql.hpp
 ///
 /// This file contains code to access stored data as if it were
@@ -35,7 +33,11 @@
 /// categories are exposed as virtual tables.
 ///
 
-#ifndef CIFPP_CXX_MODULE
+#if defined(CIFPP_CXX_MODULE)
+# if not defined(CIFPP_BUILDING_MODULE)
+#  error "CIF++ classic headers cannot be included directly when CIFPP_CXX_MODULE is defined; use 'import cifpp;' instead"
+# endif
+#else
 # include "cif++/category.hpp"
 # include "cif++/export.hpp"
 # include "cif++/item.hpp"

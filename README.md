@@ -1,4 +1,4 @@
-con[![github CI](https://github.com/pdb-redo/libcifpp/actions/workflows/cmake-multi-platform.yml/badge.svg)](https://github.com/pdb-redo/libcifpp/actions)
+[![github CI](https://github.com/pdb-redo/libcifpp/actions/workflows/cmake-multi-platform.yml/badge.svg)](https://github.com/pdb-redo/libcifpp/actions)
 [![GitHub License](https://img.shields.io/github/license/pdb-redo/libcifpp)](https://github.com/pdb-redo/libcifpp/LICENSE)
 
 # libcifpp
@@ -93,14 +93,14 @@ carefully.
 ### Requirements
 
 The code for this library was written in C++23. You therefore need a
-recent compiler to build it. For the development gcc >= 15 and clang >= 20
-have been used as well as MSVC 2022.
+recent compiler to build it. For development gcc >= 15 and clang >= 20
+have been used as well as MSVC 2022. The C++ module library is only built
+when the compiler is new enough to support C++23 modules.
 
-The other requirement you really need to have installed on your computer
-is a version of [CMake](https://cmake.org). For now the minimum version
-is 3.23 but that may soon change into a higher version. You should also
-install the gui version of CMake to set build options easily, on Debian
-I prefer to use the curses version installed with `cmake-curses-gui`.
+You need [CMake](https://cmake.org) version 3.28 or newer. Building with
+C++ modules requires the [Ninja](https://ninja-build.org/) generator.
+You can also install the CMake GUI (for example `cmake-curses-gui` on
+Debian) if you prefer to configure options interactively.
 
 It is very useful to have [mrc](https://github.com/mhekkel/mrc) available.
 However, this is only an option if you use Windows or an operating system
@@ -121,103 +121,148 @@ Libraries you may need to install beforehand are:
 - [pcre2](https://www.pcre.org/), the Perl Compatible Regular Expression
   library (optional; a bundled fallback is used when not found). On
   Debian/Ubuntu this is the package `libpcre2-dev`.
+- [SQLite 3](https://www.sqlite.org/), used for CQL queries. On Debian/Ubuntu
+  this is the package `libsqlite3-dev`.
 
 ### Building
 
 First you need to download the code:
 
 ```console
- git clone --recursive https://github.com/PDB-REDO/libcifpp.git
- cd libcifpp
+git clone --recursive https://github.com/PDB-REDO/libcifpp.git
+cd libcifpp
 ```
 
 You should start by considering where to install libcifpp. If you have
 sufficient permissions on your computer you perhaps should use the
-default but libcifpp can be configured to be installed anywhere
-including e.g. *$HOME/.local*.
+default, but libcifpp can be configured to be installed anywhere,
+including e.g. `$HOME/.local`.
 
-Next step is to configure, for this use the CMake gui application. If you
-installed the curses version of cmake you can type `ccmake`. On Windows
-you can use `cmake-gui.exe`.
-
-To install in the default location:
+To configure and build with Ninja:
 
 ```console
-ccmake -S . -B build
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-To install elsewhere, e.g. *$HOME/.local*:
+To install elsewhere, e.g. `$HOME/.local`:
 
 ```console
-ccmake -S . -B build -DCMAKE_INSTALL_PREFIX=$HOME/.local
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=$HOME/.local
 ```
 
-In the cmake window, start the configure command (use button or press 'c').
+To configure interactively, for example with `ccmake`:
+
+```console
+ccmake -S . -B build -G Ninja -DCMAKE_INSTALL_PREFIX=$HOME/.local
+```
+
 After the first configure step you will see a list of settable options.
-Alter these to match your preferences. Most options are self explaining
-and contain a description. Some may need a bit more explanation:
+Some options need a bit more explanation:
 
-- CIFPP_DATA_DIR, this directory will be used to store initial versions
-  of the mmcif_pdbx dictionary as well as the optional CCD file.
+- `CIFPP_BUILD_CXX_MODULE`
 
-- CIFPP_DOWNLOAD_CCD
+  Build the C++23 module library (`cifpp-module`) in addition to the classic
+  library (`cifpp`). Defaults to `ON`; it is automatically disabled when the
+  compiler or generator does not support C++23 modules.
 
-  The CCD file is huge and perhaps you think you don't
-  need it. In that case you can leave this OFF. But that will limit the
-  use cases.
+- `BUILD_SHARED_LIBS`
 
-- CIFPP_INSTALL_UPDATE_SCRIPT
-  
-  The files in CIFPP_DATA_DIR are quickly becoming out of date. On
-  FreeBSD and Linux you can install a script that updates these files
-  on a weekly basis.
+  Build shared libraries instead of static libraries.
 
-- CIFPP_CRON_DIR
-  
-  The directory where the update script is to be installed.
+- `BUILD_TESTING`
 
-- CIFPP_ETC_DIR
-  
-  The update script will only work if the file called *libcifpp.conf*
-  in this *etc* directory will contain an uncommented line with
+  Build the test suite. Tests are enabled by default.
+
+- `CIFPP_DATA_DIR`
+
+  This directory will be used to store the installed dictionaries and
+  optional CCD file.
+
+- `CIFPP_DOWNLOAD_CCD`
+
+  The CCD file is huge and perhaps you think you don't need it. In that case
+  you can leave this `OFF`, but that will limit the use cases.
+
+- `CIFPP_INSTALL_UPDATE_SCRIPT`
+
+  The files in `CIFPP_DATA_DIR` quickly become out of date. On FreeBSD and
+  Linux you can install a script that updates these files on a weekly basis.
+
+- `CIFPP_ETC_DIR`
+
+  The update script will only work if the file called `libcifpp.conf` in this
+  directory contains an uncommented line with:
 
 ```console
 update=true
 ```
 
-- CIFPP_CACHE_DIR
+- `CIFPP_CACHE_DIR`
 
-  When you installed and enabled the update script, new files are
-  written to this directory.
+  When you installed and enabled the update script, new files are written
+  to this directory.
 
-- CIFPP_RECREATE_SYMOP_DATA
-  
-  If you had CCP4 sourced into your environment, this option allows
-  you to recreate the symop data file.
+- `CIFPP_RECREATE_SYMOP_DATA`
 
-- BUILD_FOR_CCP4
-  
+  If you had CCP4 sourced into your environment, this option allows you to
+  recreate the symop data file.
+
+- `BUILD_FOR_CCP4`
+
   Build a special version of libcifpp to be installed in the CCP4
   environment.
 
-After setting these options you can run the configure step again and
-then use generate to create the makefiles.
-
-Building and installing is then as simple as:
+After configuring, build and install with:
 
 ```console
 cmake --build build
 cmake --install build
 ```
 
-If this fails due to lack of permissions, you can try:
+If installation fails due to lack of permissions, you can try:
 
 ```console
 sudo cmake --install build
 ```
 
-Tests are created by default, and to test the code you can run:
+Tests are created by default. To test the code:
 
 ```console
-ctest --test-dir build
+ctest --test-dir build --output-on-failure
+```
+
+## Using libcifpp
+
+libcifpp installs both a classic header-based library and, when supported by
+the compiler, a C++23 module library. Both are installed and selected in CMake
+through the target you link against:
+
+- `cifpp::cifpp`: classic library using headers
+- `cifpp::cifpp-module`: C++23 module library using `import cifpp;`
+
+When using the module library, the `CIFPP_CXX_MODULE` compile definition is
+provided automatically by the target. A source file can support both builds
+conditionally:
+
+```cpp
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
+#include <cif++/cif++.hpp>
+#endif
+```
+
+Do not include the classic headers directly in a translation unit where
+`CIFPP_CXX_MODULE` is defined; import the `cifpp` module instead.
+
+```cmake
+find_package(cifpp REQUIRED)
+
+# Classic header-based library
+target_link_libraries(my-app PRIVATE cifpp::cifpp)
+
+# Or the C++23 module library
+target_link_libraries(my-app-module PRIVATE cifpp::cifpp-module)
 ```
