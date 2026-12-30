@@ -5,38 +5,38 @@
  */
 
 #ifndef CIFPP_CXX_MODULE
-#include "cif++/cif++.hpp"
-#include "cif++/compound.hpp"
-#include "cif++/item.hpp"
-#include "cif++/point.hpp"
-#include "cif++/row.hpp"
+# include "cif++/cif++.hpp"
+# include "cif++/compound.hpp"
+# include "cif++/item.hpp"
+# include "cif++/point.hpp"
+# include "cif++/row.hpp"
 
-#include <algorithm>
-#include <cassert>
-#include <charconv>
-#include <cmath>
-#include <cstddef>
-#include <exception>
-#include <format>
-#include <functional>
-#include <initializer_list>
-#include <iostream>
-#include <limits>
-#include <list>
-#include <map>
-#include <memory>
-#include <numeric>
-#include <optional>
-#include <ranges>
-#include <set>
-#include <stack>
-#include <stdexcept>
-#include <string>
-#include <string_view>
-#include <system_error>
-#include <tuple>
-#include <utility>
-#include <vector>
+# include <algorithm>
+# include <cassert>
+# include <charconv>
+# include <cmath>
+# include <cstddef>
+# include <exception>
+# include <format>
+# include <functional>
+# include <initializer_list>
+# include <iostream>
+# include <limits>
+# include <list>
+# include <map>
+# include <memory>
+# include <numeric>
+# include <optional>
+# include <ranges>
+# include <set>
+# include <stack>
+# include <stdexcept>
+# include <string>
+# include <string_view>
+# include <system_error>
+# include <tuple>
+# include <utility>
+# include <vector>
 #endif
 
 namespace cif::mm
@@ -69,7 +69,7 @@ const item_handle atom::atom_impl::get_property(std::string_view name) const
 	throw std::runtime_error(std::format("Missing property {} for atom", name));
 }
 
-void atom::atom_impl::set_property(const std::string_view name, const item_value& value)
+void atom::atom_impl::set_property(const std::string_view name, const item_value &value)
 {
 	auto r = row();
 	if (not r)
@@ -140,7 +140,7 @@ residue::residue(structure &structure, const std::vector<atom> &atoms)
 	m_pdb_seq_num = a.get_auth_seq_id();
 	m_pdb_ins_code = a.get_pdb_ins_code();
 
-	for (const auto& atom : atoms)
+	for (const auto &atom : atoms)
 		m_atoms.push_back(atom);
 }
 
@@ -242,7 +242,7 @@ std::set<std::string> residue::get_alternate_ids() const
 {
 	std::set<std::string> result;
 
-	for (const auto& a : m_atoms)
+	for (const auto &a : m_atoms)
 	{
 		auto alt = a.get_label_alt_id();
 		if (not alt.empty())
@@ -310,7 +310,7 @@ std::tuple<point, float> residue::center_and_radius() const
 {
 	std::vector<point> pts;
 	pts.reserve(m_atoms.size());
-for (auto &a : m_atoms)
+	for (auto &a : m_atoms)
 		pts.push_back(a.get_location());
 
 	return smallest_sphere_around_points(pts);
@@ -331,7 +331,7 @@ bool residue::has_alternate_atoms_for(const std::string &atomID) const
 std::set<std::string> residue::get_atom_ids() const
 {
 	std::set<string> ids;
-	for (const auto& a : m_atoms)
+	for (const auto &a : m_atoms)
 		ids.insert(a.get_label_atom_id());
 
 	return ids;
@@ -340,7 +340,7 @@ std::set<std::string> residue::get_atom_ids() const
 std::vector<atom> residue::get_atoms_by_id(const std::string &atom_id) const
 {
 	std::vector<atom> atoms;
-	for (const auto& a : m_atoms)
+	for (const auto &a : m_atoms)
 	{
 		if (a.get_label_atom_id() == atom_id)
 			atoms.push_back(a);
@@ -1299,7 +1299,7 @@ void structure::load_atoms_for_model(structure_open_options options)
 	if (not options.asyms.empty())
 	{
 		condition tmp_c;
-		for (const auto& asym_id : options.asyms)
+		for (const auto &asym_id : options.asyms)
 			tmp_c = std::move(tmp_c) or cif::key("label_asym_id") == asym_id;
 		c = std::move(c) and std::move(tmp_c);
 	}
@@ -1384,7 +1384,7 @@ void structure::load_atoms_for_model(structure_open_options options)
 			value.emplace(alt_id, alt_info{ occupancy, b_factor });
 		}
 
-		for (const auto& a : atoms)
+		for (const auto &a : atoms)
 		{
 			if (a.is_alternate())
 			{
@@ -1520,55 +1520,17 @@ bool structure::has_atom_id(const std::string &id) const
 {
 	assert(m_atoms.size() == m_atom_index.size());
 
-	bool result = false;
-
-	int L = 0, R = static_cast<int>(m_atoms.size() - 1);
-	while (L <= R)
-	{
-		int i = (L + R) / 2;
-
-		const atom &atom = m_atoms[m_atom_index[i]];
-
-		int d = atom.id().compare(id);
-
-		if (d == 0)
-		{
-			result = true;
-			break;
-		}
-
-		if (d < 0)
-			L = i + 1;
-		else
-			R = i - 1;
-	}
-
-	return result;
+	return m_atom_index.contains(id);
 }
 
 atom structure::get_atom_by_id(const std::string &id) const
 {
 	assert(m_atoms.size() == m_atom_index.size());
 
-	int L = 0, R = static_cast<int>(m_atoms.size() - 1);
-	while (L <= R)
-	{
-		int i = (L + R) / 2;
-
-		const atom &atom = m_atoms[m_atom_index[i]];
-
-		int d = atom.id().compare(id);
-
-		if (d == 0)
-			return atom;
-
-		if (d < 0)
-			L = i + 1;
-		else
-			R = i - 1;
-	}
-
-	throw std::out_of_range("Could not find atom with id " + id);
+	auto i = m_atom_index.find(id);
+	if (i == m_atom_index.end())
+		throw std::out_of_range("Could not find atom with id " + id);
+	return m_atoms[i->second];
 }
 
 atom structure::get_atom_by_label(const std::string &atom_id, const std::string &asym_id, const std::string &compID, int seqID, const std::string &altID)
@@ -1822,28 +1784,7 @@ std::string structure::insert_compound(const std::string &compoundID, bool is_en
 
 atom &structure::emplace_atom(atom atom)
 {
-	int L = 0, R = static_cast<int>(m_atom_index.size() - 1);
-	while (L <= R)
-	{
-		int i = (L + R) / 2;
-
-		auto &ai = m_atoms[m_atom_index[i]];
-
-		int d = ai.id().compare(atom.id());
-
-		if (d == 0)
-			throw std::runtime_error("Duplicate atom ID " + atom.id());
-
-		if (d < 0)
-			L = i + 1;
-		else
-			R = i - 1;
-	}
-
-	if (R == -1) // msvc...
-		m_atom_index.insert(m_atom_index.begin(), m_atoms.size());
-	else
-		m_atom_index.insert(m_atom_index.begin() + R + 1, m_atoms.size());
+	m_atom_index.emplace(atom.id(), m_atoms.size());
 
 	// make sure the atom_type is known
 	auto &atom_type = m_db["atom_type"];
@@ -1975,47 +1916,35 @@ void structure::remove_atoms(const std::vector<atom> &atoms, bool removeFromResi
 
 	for (const auto &a : atoms)
 	{
-		auto i = std::lower_bound(m_atom_index.begin(), m_atom_index.end(), a.id(),
-			[this](std::size_t ix, const std::string &id)
-			{ return m_atoms[ix].id() < id; });
+		auto i = m_atom_index.find(a.id());
 
-		bool found = i != m_atom_index.end() and m_atoms[*i].id() == a.id();
+		bool found = i != m_atom_index.end() and m_atoms[i->second].id() == a.id();
 #ifndef NDEBUG
 		assert(found);
 #endif
-		if (not found or removed[*i])
+		if (not found or removed[i->second])
 			continue;
 
-		removed[*i] = true;
+		removed[i->second] = true;
 		++removedCount;
 	}
 
 	if (removedCount > 0)
 	{
-		std::vector<std::size_t> remap(m_atoms.size());
 		std::vector<atom> keptAtoms;
-		keptAtoms.reserve(m_atoms.size() - removedCount);
+		std::map<std::string, size_t> keptIndex;
 
 		for (std::size_t i = 0; i < m_atoms.size(); ++i)
 		{
 			if (removed[i])
 				continue;
 
-			remap[i] = keptAtoms.size();
-			keptAtoms.push_back(std::move(m_atoms[i]));
+			keptIndex.emplace(m_atoms[i].id(), keptAtoms.size());
+			keptAtoms.emplace_back(m_atoms[i]);
 		}
 
-		std::vector<std::size_t> keptIndex;
-		keptIndex.reserve(keptAtoms.size());
-
-		for (auto i : m_atom_index)
-		{
-			if (not removed[i])
-				keptIndex.emplace_back(remap[i]);
-		}
-
-		m_atoms = std::move(keptAtoms);
-		m_atom_index = std::move(keptIndex);
+		std::swap(m_atoms, keptAtoms);
+		std::swap(m_atom_index, keptIndex);
 	}
 
 	assert(m_atom_index.size() == m_atoms.size());
@@ -2035,7 +1964,7 @@ void structure::swap_atoms(atom a1, atom a2)
 		auto r1 = atomSites.find1(key("id") == a1.id());
 		auto r2 = atomSites.find1(key("id") == a2.id());
 
-		for (const std::string& fld : std::initializer_list<std::string>{ "label_atom_id", "auth_atom_id", "type_symbol" })
+		for (const std::string &fld : std::initializer_list<std::string>{ "label_atom_id", "auth_atom_id", "type_symbol" })
 			swap(r1[fld].value(), r2[fld].value());
 	}
 	catch (const std::exception &ex)
@@ -2152,7 +2081,7 @@ void structure::change_residue(residue &res, const std::string &newCompound,
 		}
 	}
 
-	for (const auto& a : atoms)
+	for (const auto &a : atoms)
 	{
 		atomSites.update_value(key("id") == a.id(), "label_comp_id", newCompound);
 		atomSites.update_value(key("id") == a.id(), "auth_comp_id", newCompound);
@@ -2313,7 +2242,7 @@ void structure::remove_sugar(sugar &s)
 					test.push(s2.num());
 			}
 
-			for (const auto& atom : branch.at(tix - 1).atoms())
+			for (const auto &atom : branch.at(tix - 1).atoms())
 				da.emplace_back(atom);
 		}
 
@@ -2421,7 +2350,7 @@ std::string structure::create_non_poly(const std::string &entity_id, const std::
 				{ "pdbx_PDB_model_num", m_model_nr } //
 			};
 
-		for (const auto& item : std::initializer_list<std::string>{
+		for (const auto &item : std::initializer_list<std::string>{
 				 // clang-format off
 				 "group_PDB",
 				 "type_symbol",

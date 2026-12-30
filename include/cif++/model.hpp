@@ -1260,7 +1260,7 @@ CIFPP_EXPORT class structure
 	datablock &m_db;
 	std::size_t m_model_nr;
 	std::vector<atom> m_atoms;
-	std::vector<std::size_t> m_atom_index;
+	std::map<std::string, size_t> m_atom_index;
 	std::list<polymer> m_polymers;
 	std::list<branch> m_branches;
 	std::vector<residue> m_non_polymers;
