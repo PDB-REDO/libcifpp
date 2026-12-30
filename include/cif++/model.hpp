@@ -101,8 +101,10 @@ CIFPP_EXPORT class atom
 	{
 		atom_impl(datablock &db, std::string_view id)
 			: m_db(db)
-			, m_cat(db["atom_site"])
+			, m_row_handle(db["atom_site"][{ { .name = "id", .value = id } }])
 			, m_id(id)
+			// , m_cat(db["atom_site"])
+			// , m_id(id)
 		{
 			auto r = row();
 			if (r)
@@ -134,12 +136,14 @@ CIFPP_EXPORT class atom
 
 		row_handle row()
 		{
-			return m_cat[{ { .name = "id", .value = m_id } }];
+			// return m_cat[{ { .name = "id", .value = m_id } }];
+			return m_row_handle;
 		}
 
 		[[nodiscard]] const_row_handle row() const
 		{
-			return m_cat[{ { .name = "id", .value = m_id } }];
+			// return m_cat[{ { .name = "id", .value = m_id } }];
+			return m_row_handle;
 		}
 
 		row_handle row_aniso()
@@ -161,7 +165,8 @@ CIFPP_EXPORT class atom
 		}
 
 		datablock &m_db;
-		category &m_cat;
+		// category &m_cat;
+		row_handle m_row_handle;
 		std::string m_id;
 		point m_location;
 		std::string m_symop = "1_555";
