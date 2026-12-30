@@ -5,36 +5,48 @@
  */
 
 #ifndef CIFPP_CXX_MODULE
-#include "cif++/utilities.hpp"
+# include "cif++/utilities.hpp"
 
-#include "revision.hpp"
+# include "revision.hpp"
 
-#include <atomic>
-#include <cassert>
-#include <chrono>
-#include <cmath>
-#include <condition_variable>
-#include <cstddef>
-#include <cstdlib>
-#include <deque>
-#include <exception>
-#include <filesystem>
-#include <format>
-#include <fstream>
-#include <iomanip>
-#include <iostream>
-#include <iterator>
-#include <map>
-#include <memory>
-#include <mutex>
-#include <sstream>
-#include <stdexcept>
-#include <stop_token>
-#include <string>
-#include <system_error>
-#include <thread>
-#include <tuple>
-#include <utility>
+# include <atomic>
+# include <cassert>
+# include <chrono>
+# include <cmath>
+# include <condition_variable>
+# include <cstddef>
+# include <cstdlib>
+# include <deque>
+# include <exception>
+# include <filesystem>
+# include <format>
+# include <fstream>
+# include <iomanip>
+# include <iostream>
+# include <iterator>
+# include <map>
+# include <memory>
+# include <mutex>
+# include <sstream>
+# include <stdexcept>
+# include <stop_token>
+# include <string>
+# include <system_error>
+# include <thread>
+# include <tuple>
+# include <utility>
+
+# if defined(_WIN32) or defined(__MINGW32__)
+#  include <libloaderapi.h>
+#  include <wincon.h>
+#  include <windows.h>
+# else
+#  include <climits>
+#  include <sys/ioctl.h>
+#  include <termios.h>
+#  include <unistd.h>
+# endif
+
 #endif
 
 namespace fs = std::filesystem;
@@ -110,11 +122,11 @@ void write_to_console(const std::string &s)
 
 #else
 
-#ifndef CIFPP_CXX_MODULE
-# include <climits>
-# include <sys/ioctl.h>
-# include <termios.h>
-#endif
+# ifndef CIFPP_CXX_MODULE
+#  include <climits>
+#  include <sys/ioctl.h>
+#  include <termios.h>
+# endif
 
 uint32_t get_terminal_width()
 {
@@ -957,7 +969,7 @@ class resource_pool
 		return *s_instance;
 	}
 
-	void pushDir(const fs::path& dir)
+	void pushDir(const fs::path &dir)
 	{
 		std::error_code ec;
 
@@ -974,7 +986,7 @@ class resource_pool
 			pushDir(fs::path(path));
 	}
 
-	void pushAlias(const std::string &name, const std::filesystem::path& dataFile)
+	void pushAlias(const std::string &name, const std::filesystem::path &dataFile)
 	{
 		std::error_code ec;
 		if (not fs::exists(dataFile, ec) or ec)
@@ -984,7 +996,7 @@ class resource_pool
 		mLocalResources[name] = dataFile;
 	}
 
-	std::unique_ptr<std::istream> load(const fs::path& name);
+	std::unique_ptr<std::istream> load(const fs::path &name);
 
 	[[nodiscard]] std::deque<fs::path> data_directories()
 	{
@@ -1055,7 +1067,7 @@ resource_pool::resource_pool()
 #endif
 }
 
-std::unique_ptr<std::istream> resource_pool::load(const fs::path& name)
+std::unique_ptr<std::istream> resource_pool::load(const fs::path &name)
 {
 	std::unique_ptr<std::istream> result;
 	std::error_code ec;

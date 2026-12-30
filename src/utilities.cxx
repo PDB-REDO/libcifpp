@@ -43,6 +43,7 @@ module;
 # include <climits>
 # include <sys/ioctl.h>
 # include <termios.h>
+# include <unistd.h>
 #endif
 
 module cifpp;

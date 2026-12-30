@@ -11,7 +11,7 @@
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
-#include <cif++/cif++.hpp>
+# include <cif++/cif++.hpp>
 #endif
 #include <cstring>
 #include <exception>
@@ -20,6 +20,17 @@ import cifpp;
 #include <sstream>
 #include <stdexcept>
 #include <type_traits>
+
+#if defined(_WIN32) or defined(__MINGW32__)
+# include <libloaderapi.h>
+# include <wincon.h>
+# include <windows.h>
+#else
+# include <climits>
+# include <sys/ioctl.h>
+# include <termios.h>
+# include <unistd.h>
+#endif
 
 // --------------------------------------------------------------------
 
@@ -4172,9 +4183,11 @@ TEST_CASE("ctype-high-bit")
 	// Bytes >= 0x80 are negative when stored in a plain char. The ctype
 	// helpers must be called with unsigned char values, and UTF-8 bytes must
 	// survive case conversion and trimming unchanged.
-	const std::string input = "\xC3\xA9" "Aa";
+	const std::string input = "\xC3\xA9"
+							  "Aa";
 
-	CHECK(cif::to_lower_copy(input) == "\xC3\xA9" "aa");
+	CHECK(cif::to_lower_copy(input) == "\xC3\xA9"
+									   "aa");
 
 	std::string upper = input;
 	cif::to_upper(upper);
@@ -4186,7 +4199,9 @@ TEST_CASE("ctype-high-bit")
 	CHECK(trimmed == "\xC3\xA9");
 
 	CHECK(cif::icompare("\xC3\xA9", "\xC3\xA9") == 0);
-	CHECK(cif::icontains("\xC3\xA9" "Zz", "zz"));
+	CHECK(cif::icontains("\xC3\xA9"
+						 "Zz",
+		"zz"));
 }
 
 TEST_CASE("dictionary-missing-category-id")
@@ -4248,22 +4263,22 @@ TEST_CASE("reconstruct-empty-entity-group")
 
 	CHECK(db["entity"].size() == 1);
 	CHECK(db["struct_asym"].find1<std::string>("id"_key == "A", "entity_id") ==
-		db["entity"].front()["id"].str());
+		  db["entity"].front()["id"].str());
 	CHECK(db["struct_asym"].find1<std::string>("id"_key == "B", "entity_id").empty());
 }
 #endif
 
 namespace
 {
-	struct missing_report_guard
-	{
-		bool m_previous = cif::compound_factory::instance().get_report_missing();
-		missing_report_guard() { cif::compound_factory::instance().set_report_missing(false); }
-		~missing_report_guard() { cif::compound_factory::instance().set_report_missing(m_previous); }
-	};
-}
+struct missing_report_guard
+{
+	bool m_previous = cif::compound_factory::instance().get_report_missing();
+	missing_report_guard() { cif::compound_factory::instance().set_report_missing(false); }
+	~missing_report_guard() { cif::compound_factory::instance().set_report_missing(m_previous); }
+};
+} // namespace
 
-#ifndef CIFPP_CXX_MODULE		
+#ifndef CIFPP_CXX_MODULE
 TEST_CASE("reconstruct-unknown-polymer-compound")
 {
 	missing_report_guard guard;
@@ -4344,7 +4359,7 @@ TEST_CASE("reconstruct-identical-chains-share-entity")
 
 	REQUIRE(db["entity"].size() == 1);
 	CHECK(atom_site.find_first<std::string>("label_asym_id"_key == "A", "label_entity_id") ==
-		atom_site.find_first<std::string>("label_asym_id"_key == "B", "label_entity_id"));
+		  atom_site.find_first<std::string>("label_asym_id"_key == "B", "label_entity_id"));
 }
 #endif
 

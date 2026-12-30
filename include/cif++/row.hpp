@@ -457,6 +457,13 @@ CIFPP_EXPORT class const_row_handle
 		return m_row;
 	}
 
+	friend class row_comparator;
+	// dangerous direct access
+	[[nodiscard]] const item_value &get_item_value(uint16_t ix) const
+	{
+		return m_row->operator[](ix);
+	}
+
 	const category *m_category = nullptr; ///< The category
 	const row *m_row = nullptr;           ///< The row
 };

@@ -67,8 +67,7 @@ class row_comparator
 
 			using namespace std::placeholders;
 
-			m_comparator.emplace_back(ix, [tv](const item_value &a, const item_value &b)
-				{ return tv->compare(a, b); });
+			m_comparator.emplace_back(ix, tv);
 		}
 	}
 
@@ -81,9 +80,9 @@ class row_comparator
 		const_row_handle rhb(&cat, b);
 
 		int d = 0;
-		for (const auto &[k, f] : m_comparator)
+		for (const auto &[k, tv] : m_comparator)
 		{
-			d = f(rha[k].value(), rhb[k].value());
+			d = tv->compare(rha.get_item_value(k), rhb.get_item_value(k));
 
 			if (d != 0)
 				break;
@@ -101,10 +100,10 @@ class row_comparator
 		int d = 0;
 		auto ai = a.begin();
 
-		for (const auto &[k, f] : m_comparator)
+		for (const auto &[k, tv] : m_comparator)
 		{
 			assert(cat.get_item_name(k) == ai->name);
-			d = f(ai->value, rhb[k].value());
+			d = tv->compare(ai->value, rhb.get_item_value(k));
 
 			if (d != 0)
 				break;
@@ -116,8 +115,7 @@ class row_comparator
 	}
 
   private:
-	using compareFunc = std::function<int(const item_value &, const item_value &)>;
-	using key_comparator = std::tuple<uint16_t, compareFunc>;
+	using key_comparator = std::tuple<uint16_t, const type_validator *>;
 
 	std::vector<key_comparator> m_comparator;
 };
