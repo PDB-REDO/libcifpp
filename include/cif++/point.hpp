@@ -934,8 +934,7 @@ CIFPP_EXPORT double RMSd(const std::vector<point> &a, const std::vector<point> &
 /// @tparam Projection The callable type to test.
 /// @tparam T The indexed element type passed to the projection.
 CIFPP_EXPORT template <typename Projection, typename T>
-concept SpatialProjection = requires(Projection &proj, cif::point &pt, const T &t)
-{
+concept SpatialProjection = requires(Projection &proj, cif::point &pt, const T &t) {
 	pt = std::invoke(proj, t);
 };
 
@@ -961,12 +960,6 @@ CIFPP_EXPORT template <typename T, SpatialProjection<T> Projection>
 class spatial_index
 {
   public:
-	/// @brief Deleted copy constructor; the index is not copyable.
-	spatial_index(const spatial_index &) = delete;
-
-	/// @brief Deleted copy assignment; the index is not copy-assignable.
-	spatial_index &operator=(const spatial_index &) = delete;
-
 	/// @brief Constructs a spatial index over @p data.
 	///
 	/// The tree is built in O(n log n) average time using median partitioning
@@ -983,19 +976,49 @@ class spatial_index
 	/// @throw May propagate any exception thrown by @p proj or by container
 	///        allocation during tree construction.
 	spatial_index(const std::vector<T> &data, Projection proj)
-		: m_data(data)
+		: m_data(&data)
 		, m_proj(std::move(proj))
 	{
-		std::vector<size_t> index(m_data.size());
+		std::vector<size_t> index(m_data->size());
 		std::iota(index.begin(), index.end(), 0);
 
 		std::vector<cif::point> pts;
-		pts.reserve(m_data.size());
+		pts.reserve(m_data->size());
 		std::ranges::transform(data, std::back_inserter(pts), m_proj);
 
 		m_cache.reserve(2 * index.size() + 1);
 		m_cache.emplace_back(node{});
 		m_root = create_node(index, pts, 0);
+	}
+
+	/// @brief Copy constructor
+	spatial_index(const spatial_index &rhs)
+		: m_data(rhs.m_data)
+		, m_proj(rhs.m_proj)
+		, m_cache(rhs.m_cache)
+		, m_root(rhs.m_root)
+	{
+	}
+
+	/// @brief Move constructor
+	spatial_index(spatial_index &&rhs) noexcept
+	{
+		swap(*this, rhs);
+	}
+
+	/// @brief Copy assignment.
+	spatial_index &operator=(spatial_index &&rhs) noexcept
+	{
+		swap(*this, rhs);
+	}
+
+	/// @brief Swap indices
+	friend void swap(spatial_index &a, spatial_index &b) noexcept
+	{
+		std::swap(a.m_data, b.m_data);
+		std::swap(a.m_proj, b.m_proj);
+		std::swap(a.m_cache, b.m_cache);
+		std::swap(a.m_root, b.m_root);
 	}
 
 	/// @brief Finds all indexed elements within @p distance of @p pt.
@@ -1039,8 +1062,8 @@ class spatial_index
 
 			if (n.m_left == 0 and n.m_right == 0)
 			{
-				assert(n.m_ix < m_data.size());
-				auto &a = m_data[n.m_ix];
+				assert(n.m_ix < m_data->size());
+				auto &a = (*m_data)[n.m_ix];
 
 				if (cif::distance(pt, std::invoke(m_proj, a)) <= distance)
 					result.emplace_back(&a);
@@ -1101,8 +1124,7 @@ class spatial_index
 					case 1: return pts[ix].get_y();
 					case 2: return pts[ix].get_z();
 					default: std::unreachable();
-				}
-			});
+				} });
 
 		float v;
 		switch (level % 3)
@@ -1127,7 +1149,7 @@ class spatial_index
 		return result;
 	}
 
-	const std::vector<T> &m_data;
+	const std::vector<T> *m_data;
 	Projection m_proj;
 	std::vector<node> m_cache;
 	size_t m_root = 0;
