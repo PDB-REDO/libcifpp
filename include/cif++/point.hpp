@@ -934,7 +934,8 @@ CIFPP_EXPORT double RMSd(const std::vector<point> &a, const std::vector<point> &
 /// @tparam Projection The callable type to test.
 /// @tparam T The indexed element type passed to the projection.
 CIFPP_EXPORT template <typename Projection, typename T>
-concept SpatialProjection = requires(Projection &proj, cif::point &pt, const T &t) {
+concept SpatialProjection = requires(Projection &proj, cif::point &pt, const T &t)
+{
 	pt = std::invoke(proj, t);
 };
 
@@ -1006,10 +1007,11 @@ class spatial_index
 		swap(*this, rhs);
 	}
 
-	/// @brief Copy assignment.
+	/// @brief Move assignment.
 	spatial_index &operator=(spatial_index &&rhs) noexcept
 	{
 		swap(*this, rhs);
+		return *this;
 	}
 
 	/// @brief Swap indices
@@ -1150,7 +1152,7 @@ class spatial_index
 	}
 
 	const std::vector<T> *m_data;
-	Projection m_proj;
+	Projection m_proj{};
 	std::vector<node> m_cache;
 	size_t m_root = 0;
 };
