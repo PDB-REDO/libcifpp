@@ -1573,35 +1573,6 @@ atom structure::get_atom_by_position(point p) const
 	return {};
 }
 
-atom structure::get_atom_by_position_and_type(point p, std::string_view type, std::string_view res_type) const
-{
-	double dist = std::numeric_limits<double>::max();
-	std::size_t index = std::numeric_limits<std::size_t>::max();
-
-	for (std::size_t i = 0; i < m_atoms.size(); ++i)
-	{
-		auto &a = m_atoms.at(i);
-
-		if (a.get_label_comp_id() != res_type)
-			continue;
-
-		if (a.get_label_atom_id() != type)
-			continue;
-
-		auto d = distance(a.get_location(), p);
-		if (dist > d)
-		{
-			dist = d;
-			index = i;
-		}
-	}
-
-	if (index < m_atoms.size())
-		return m_atoms.at(index);
-
-	return {};
-}
-
 polymer &structure::get_polymer_by_asym_id(const std::string &asym_id)
 {
 	for (auto &poly : m_polymers)
@@ -1784,7 +1755,9 @@ std::string structure::insert_compound(const std::string &compoundID, bool is_en
 
 atom &structure::emplace_atom(atom atom)
 {
-	m_atom_index.emplace(atom.id(), m_atoms.size());
+	auto [i, p] = m_atom_index.emplace(atom.id(), m_atoms.size());
+	if (not p)
+		throw std::runtime_error("Duplicate atom ID " + atom.id());
 
 	// make sure the atom_type is known
 	auto &atom_type = m_db["atom_type"];
@@ -2840,19 +2813,16 @@ void structure::translate_rotate_and_translate(point t1, quaternion q, point t2)
 
 void structure::validate_atoms() const
 {
-	// validate order
 	assert(m_atoms.size() == m_atom_index.size());
-	for (std::size_t i = 0; i + 1 < m_atoms.size(); ++i)
-		assert(m_atoms[m_atom_index[i]].id().compare(m_atoms[m_atom_index[i + 1]].id()) < 0);
 
-	std::vector<atom> atoms = m_atoms;
+	std::set<atom> atoms(m_atoms.begin(), m_atoms.end());
 
 	for (auto &poly : m_polymers)
 	{
 		for (auto &monomer : poly)
 		{
 			for (auto &atom : monomer.atoms())
-				std::erase(atoms, atom);
+				atoms.erase(atom);
 		}
 	}
 
@@ -2861,14 +2831,14 @@ void structure::validate_atoms() const
 		for (auto &sugar : branch)
 		{
 			for (auto &atom : sugar.atoms())
-				std::erase(atoms, atom);
+				atoms.erase(atom);
 		}
 	}
 
 	for (auto &res : m_non_polymers)
 	{
 		for (auto &atom : res.atoms())
-			std::erase(atoms, atom);
+			atoms.erase(atom);
 	}
 
 	assert(atoms.empty());

@@ -103,8 +103,6 @@ CIFPP_EXPORT class atom
 			: m_db(db)
 			, m_row_handle(db["atom_site"][{ { .name = "id", .value = id } }])
 			, m_id(id)
-			// , m_cat(db["atom_site"])
-			// , m_id(id)
 		{
 			auto r = row();
 			if (r)
@@ -123,26 +121,20 @@ CIFPP_EXPORT class atom
 
 		[[nodiscard]] int compare(const atom_impl &b) const;
 
-		// bool getAnisoU(float anisou[6]) const;
-
 		[[nodiscard]] int get_charge() const;
 
 		void moveTo(const point &p);
-
-		// const compound *compound() const;
 
 		[[nodiscard]] const item_handle get_property(std::string_view name) const;
 		void set_property(const std::string_view name, const item_value &value);
 
 		row_handle row()
 		{
-			// return m_cat[{ { .name = "id", .value = m_id } }];
 			return m_row_handle;
 		}
 
 		[[nodiscard]] const_row_handle row() const
 		{
-			// return m_cat[{ { .name = "id", .value = m_id } }];
 			return m_row_handle;
 		}
 
@@ -165,7 +157,6 @@ CIFPP_EXPORT class atom
 		}
 
 		datablock &m_db;
-		// category &m_cat;
 		row_handle m_row_handle;
 		std::string m_id;
 		point m_location;
@@ -1045,9 +1036,6 @@ CIFPP_EXPORT class structure
 
 	/// @brief Return the atom closest to point @a p
 	[[nodiscard]] atom get_atom_by_position(point p) const;
-
-	/// @brief Return the atom closest to point @a p with atom type @a type in a residue of type @a res_type
-	[[nodiscard]] atom get_atom_by_position_and_type(point p, std::string_view type, std::string_view res_type) const;
 
 	/// @brief Create a non-poly residue based on atoms already present in this structure.
 	residue &create_residue(const std::vector<atom> &atoms);

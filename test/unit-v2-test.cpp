@@ -4240,6 +4240,14 @@ TEST_CASE("compound-empty-chem-comp")
 }
 
 #ifndef CIFPP_CXX_MODULE
+
+namespace cif::pdb
+{
+void createEntity(datablock &db);
+void createEntityIDs(datablock &db);
+void createEntityPoly(datablock &db);
+}
+
 TEST_CASE("reconstruct-empty-entity-group")
 {
 	using namespace cif::literals;
