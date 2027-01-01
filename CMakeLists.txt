@@ -187,6 +187,9 @@ else()
 endif()
 
 find_package(SQLite3 REQUIRED)
+if(NOT TARGET SQLite3::SQLite3) # CMake < 4.3
+  add_library(SQLite3::SQLite3 ALIAS SQLite::SQLite3)
+endif()
 
 include(FindPkgConfig)
 
@@ -362,7 +365,7 @@ function(create_library CIFPP_LIB MODULE)
 
     target_link_libraries(${CIFPP_LIB}
         PUBLIC Threads::Threads $<$<TARGET_EXISTS:std::atomic>:std::atomic>
-        PRIVATE ZLIB::ZLIB SQLite::SQLite3)
+        PRIVATE ZLIB::ZLIB SQLite3::SQLite3)
 
     if(LibLZMA_FOUND)
         target_link_libraries(${CIFPP_LIB} PRIVATE LibLZMA::LibLZMA)
