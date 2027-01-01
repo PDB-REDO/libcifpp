@@ -1550,29 +1550,6 @@ atom structure::get_atom_by_label(const std::string &atom_id, const std::string 
 	throw std::out_of_range("Could not find atom with specified label");
 }
 
-atom structure::get_atom_by_position(point p) const
-{
-	double dist = std::numeric_limits<double>::max();
-	std::size_t index = std::numeric_limits<std::size_t>::max();
-
-	for (std::size_t i = 0; i < m_atoms.size(); ++i)
-	{
-		auto &a = m_atoms.at(i);
-
-		auto d = distance(a.get_location(), p);
-		if (d < dist)
-		{
-			dist = d;
-			index = i;
-		}
-	}
-
-	if (index < m_atoms.size())
-		return m_atoms.at(index);
-
-	return {};
-}
-
 polymer &structure::get_polymer_by_asym_id(const std::string &asym_id)
 {
 	for (auto &poly : m_polymers)

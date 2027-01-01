@@ -1034,9 +1034,6 @@ CIFPP_EXPORT class structure
 	[[nodiscard]] atom get_atom_by_label(const std::string &atomID, const std::string &asymID,
 		const std::string &compID, int seqID, const std::string &altID = "");
 
-	/// @brief Return the atom closest to point @a p
-	[[nodiscard]] atom get_atom_by_position(point p) const;
-
 	/// @brief Create a non-poly residue based on atoms already present in this structure.
 	residue &create_residue(const std::vector<atom> &atoms);
 

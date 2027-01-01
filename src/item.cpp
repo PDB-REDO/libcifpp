@@ -109,7 +109,7 @@ int item_value::compare(const item_value &b, bool ignore_case) const noexcept
 			using enum item_value_type;
 
 			case INT:
-				if (std::cmp_less(m_data.m_value.m_integer, b.m_data.m_value.m_integer))
+				if (m_data.m_value.m_integer < b.m_data.m_value.m_integer)
 					d = -1;
 				else if (m_data.m_value.m_integer == b.m_data.m_value.m_integer)
 					d = 0;

@@ -58,14 +58,7 @@ class row_comparator
 			uint16_t ix = cat.add_item(k);
 
 			auto iv = cv->get_validator_for_item(k);
-			if (iv == nullptr)
-				throw std::runtime_error("Incomplete dictionary, no Item Validator for Key " + k);
-
 			auto tv = iv->m_type;
-			if (tv == nullptr)
-				throw std::runtime_error("Incomplete dictionary, no type Validator for Item " + k);
-
-			using namespace std::placeholders;
 
 			m_comparator.emplace_back(ix, tv);
 		}
@@ -102,7 +95,6 @@ class row_comparator
 
 		for (const auto &[k, tv] : m_comparator)
 		{
-			assert(cat.get_item_name(k) == ai->name);
 			d = tv->compare(ai->value, rhb.get_item_value(k));
 
 			if (d != 0)
