@@ -215,7 +215,7 @@ class iterator_impl_base
 ///
 /// @tparam Category The category for this iterator
 ///
-CIFPP_EXPORT template <bool Const>
+template <bool Const>
 class iterator_impl_base<Const>
 {
   public:
@@ -346,7 +346,7 @@ class iterator_impl_base<Const>
 /// @tparam T The type this iterator can be dereferenced to
 ///
 
-CIFPP_EXPORT template <bool Const, typename T>
+template <bool Const, typename T>
 class iterator_impl_base<Const, T>
 {
   public:

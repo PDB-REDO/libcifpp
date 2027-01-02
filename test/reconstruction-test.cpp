@@ -24,18 +24,19 @@
  * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-#if CIFPP_CXX_MODULE
-import cifpp;
-#else
-#include "cif++/utilities.hpp"
-#include <cif++/cif++.hpp>
-#endif
 #include "test-main.hpp"
 
 #include <filesystem>
 #include <iostream>
 #include <fstream>
 #include <sstream>
+
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
+#include "cif++/utilities.hpp"
+#include <cif++/cif++.hpp>
+#endif
 
 TEST_CASE("reconstruct")
 {

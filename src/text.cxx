@@ -9,6 +9,7 @@ module;
 #include <algorithm>
 #include <cassert>
 #include <cctype>
+#include <charconv>
 #include <cstdint>
 #include <stdexcept>
 #include <vector>

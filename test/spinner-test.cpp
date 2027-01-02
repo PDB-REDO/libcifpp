@@ -26,14 +26,14 @@
 
 #include "test-main.hpp"
 
+#include <random>
+#include <thread>
+
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
 #include "cif++/utilities.hpp"
 #endif
-
-#include <random>
-#include <thread>
 
 TEST_CASE("test_one")
 {

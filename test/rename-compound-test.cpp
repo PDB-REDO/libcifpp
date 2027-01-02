@@ -26,14 +26,14 @@
 
 #include "test-main.hpp"
 
+#include <iostream>
+#include <fstream>
+
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
 #include <cif++/cif++.hpp>
 #endif
-
-#include <iostream>
-#include <fstream>
 
 TEST_CASE("rename")
 {

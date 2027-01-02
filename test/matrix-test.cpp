@@ -4,17 +4,18 @@
  * Copyright (c) 2025 NKI/AVL, Netherlands Cancer Institute
  */
 
+#include "test-main.hpp"
+
+#include <catch2/catch_test_macros.hpp>
+#include <iostream>
+
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
-#include "cif++/matrix.hpp"
-#include <cif++/cif++.hpp>
+# include "cif++/matrix.hpp"
+
+# include <cif++/cif++.hpp>
 #endif
-#include "test-main.hpp"
-
-#include <iostream>
-
-#include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("m1")
 {
@@ -90,13 +91,12 @@ TEST_CASE("m4")
 
 TEST_CASE("m5")
 {
-    cif::matrix4x4<float> m = cif::identity_matrix<float>(4);
-    cif::matrix_fixed<float, 1, 4> v({ 0, 0.5f, 0, 1.0f });
+	cif::matrix4x4<float> m = cif::identity_matrix<float>(4);
+	cif::matrix_fixed<float, 1, 4> v({ 0, 0.5f, 0, 1.0f });
 
-    auto mv = v * m;
+	auto mv = v * m;
 
-    CHECK(mv == v);
-
+	CHECK(mv == v);
 }
 
 TEST_CASE("m6")

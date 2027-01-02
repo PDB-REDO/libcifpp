@@ -6,13 +6,13 @@
 
 #include "test-main.hpp"
 
+#include <stdexcept>
+
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
 #include <cif++/cif++.hpp>
 #endif
-
-#include <stdexcept>
 
 // --------------------------------------------------------------------
 

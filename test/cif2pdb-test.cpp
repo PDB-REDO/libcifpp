@@ -4,22 +4,21 @@
  * Copyright (c) 2026 NKI/AVL, Netherlands Cancer Institute
  */
 
+#include "../src/pdb/pdb_record.hpp"
 #include "test-main.hpp"
 
 #include <catch2/catch_test_macros.hpp>
-#if CIFPP_CXX_MODULE
-import cifpp;
-#else
-#include <cif++/pdb.hpp>
-#endif
-
-#include "../src/pdb/pdb_record.hpp"
-
 #include <memory>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tuple>
+
+#if CIFPP_CXX_MODULE
+import cifpp;
+#else
+# include <cif++/pdb.hpp>
+#endif
 
 // --------------------------------------------------------------------
 
@@ -32,14 +31,14 @@ cif::file operator""_cf(const char *text, std::size_t length)
 // the public API, but since it has external linkage we can test it directly.
 namespace cif::pdb
 {
-	std::string cif2pdbDate(const std::string &d);
+std::string cif2pdbDate(const std::string &d);
 
-	std::size_t WriteCitation(std::ostream &pdbFile, const datablock &db, const_row_handle r, int reference);
-	void WriteTitle(std::ostream &pdbFile, const datablock &db);
-	int WriteHeterogen(std::ostream &pdbFile, const datablock &db);
-	void WriteConnectivity(std::ostream &pdbFile, const datablock &db);
-	std::tuple<int, int> WriteCoordinate(std::ostream &pdbFile, const datablock &db);
-}
+std::size_t WriteCitation(std::ostream &pdbFile, const datablock &db, const_row_handle r, int reference);
+void WriteTitle(std::ostream &pdbFile, const datablock &db);
+int WriteHeterogen(std::ostream &pdbFile, const datablock &db);
+void WriteConnectivity(std::ostream &pdbFile, const datablock &db);
+std::tuple<int, int> WriteCoordinate(std::ostream &pdbFile, const datablock &db);
+} // namespace cif::pdb
 
 TEST_CASE("cif2pdb-date")
 {

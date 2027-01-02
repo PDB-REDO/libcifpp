@@ -7,12 +7,12 @@
 #include "test-main.hpp"
 
 #include <catch2/catch_test_macros.hpp>
+#include <fstream>
 #if CIFPP_CXX_MODULE
 import cifpp;
 #else
-#include <cif++/cif++.hpp>
+# include <cif++/cif++.hpp>
 #endif
-#include <fstream>
 
 // --------------------------------------------------------------------
 
@@ -136,18 +136,18 @@ _atom_type.symbol   C
 	expected.front().load_dictionary("mmcif_pdbx.dic");
 
 	CHECK(expected.front() == structure.get_datablock());
-// 	if (not(expected.front() == structure.get_datablock()))
-// 	{
-// 		CHECK(false);
-// 		std::cout << expected << '\n'
-// 				  << '\n'
-// 				  << structure.get_datablock() << '\n';
-// 
-// 		std::ofstream of("/tmp/a");
-// 		of << expected;
-// 
-// 		file.save("/tmp/b");
-// 	}
+	// 	if (not(expected.front() == structure.get_datablock()))
+	// 	{
+	// 		CHECK(false);
+	// 		std::cout << expected << '\n'
+	// 				  << '\n'
+	// 				  << structure.get_datablock() << '\n';
+	//
+	// 		std::ofstream of("/tmp/a");
+	// 		of << expected;
+	//
+	// 		file.save("/tmp/b");
+	// 	}
 }
 
 // --------------------------------------------------------------------
@@ -254,16 +254,16 @@ _atom_type.symbol   C
 
 	CHECK(expected.front() == structure.get_datablock());
 
-// 	if (not(expected.front() == structure.get_datablock()))
-// 	{
-// 		CHECK(false);
-// 		std::cout << expected.front() << '\n'
-// 				  << '\n'
-// 				  << structure.get_datablock() << '\n';
-// 
-// 		expected.save("/tmp/a");
-// 		file.save("/tmp/b");
-// 	}
+	// 	if (not(expected.front() == structure.get_datablock()))
+	// 	{
+	// 		CHECK(false);
+	// 		std::cout << expected.front() << '\n'
+	// 				  << '\n'
+	// 				  << structure.get_datablock() << '\n';
+	//
+	// 		expected.save("/tmp/a");
+	// 		file.save("/tmp/b");
+	// 	}
 }
 
 // --------------------------------------------------------------------
@@ -519,7 +519,7 @@ TEST_CASE("test_alternates_1")
 
 	cif::mm::structure s(file);
 
-	for (const auto& atom : s.atoms())
+	for (const auto &atom : s.atoms())
 		CHECK_FALSE(atom.is_alternate());
 }
 
@@ -541,7 +541,7 @@ TEST_CASE("options_1")
 
 		REQUIRE_NOTHROW(s.validate_atoms());
 
-		for (const auto& a : s.atoms())
+		for (const auto &a : s.atoms())
 			CHECK_FALSE(a.is_water());
 	}
 
@@ -551,7 +551,7 @@ TEST_CASE("options_1")
 
 		REQUIRE_NOTHROW(s.validate_atoms());
 
-		for (const auto& a : s.atoms())
+		for (const auto &a : s.atoms())
 			CHECK((a.is_water() or cf.is_peptide(a.get_label_comp_id()) or cf.is_base(a.get_label_comp_id())));
 	}
 
@@ -561,7 +561,7 @@ TEST_CASE("options_1")
 
 		REQUIRE_NOTHROW(s.validate_atoms());
 
-		for (const auto& a : s.atoms())
+		for (const auto &a : s.atoms())
 			CHECK(a.get_label_asym_id() == "A");
 	}
 
@@ -571,7 +571,7 @@ TEST_CASE("options_1")
 
 		REQUIRE_NOTHROW(s.validate_atoms());
 
-		for (const auto& a : s.atoms())
+		for (const auto &a : s.atoms())
 			CHECK(a.get_property_float("B_iso_or_equiv") >= 20.f);
 	}
 
@@ -581,7 +581,7 @@ TEST_CASE("options_1")
 
 		REQUIRE_NOTHROW(s.validate_atoms());
 
-		for (const auto& a : s.atoms())
+		for (const auto &a : s.atoms())
 			CHECK(a.get_property_float("B_iso_or_equiv") <= 20.f);
 	}
 }

@@ -383,8 +383,7 @@ struct ff_charconv
 		std::unreachable();
 	}
 };
-
-CIFPP_EXPORT template <std::floating_point T>
+template <std::floating_point T>
 struct ff_charconv<T>
 {
 	static std::from_chars_result from_chars(const char *a, const char *b, T &v);
